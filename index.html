@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engine Builder</title>
+<meta name="claude:search" content="A garage tycoon game that teaches how car engines work. Customers bring in cars with real symptoms; the player runs tests, diagnoses the fault, orders the repair steps and earns cash to buy tools, bays, a lift and staff. A tech school of animated blueprint-style lessons on cylinders, timing chains, fuel, turbos, oil and cooling unlocks new job types, with spaced review of missed questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e2f52;--bg2:#0a2340;--m:#1b4775;--line:#cfe3f7;--ink:#f1f7fd;--mut:#a9c4df;--acc:#ff6b3d;--y:#ffd23f;--ok:#7ee0b0;--bad:#ff7a7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(rgba(207,227,247,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(207,227,247,.07) 1px,transparent 1px);background-size:24px 24px}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:1040px;margin:auto;padding:0 16px}
+.btn{min-height:46px;padding:10px 20px;border-radius:10px;border:0;background:var(--acc);color:#1d0b03;font-weight:700;font-size:17px}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.eng{display:block;width:100%;max-width:380px;margin:0 auto;overflow:visible;font-family:Barlow,sans-serif}
+.eng .m{fill:var(--m);stroke:var(--line);stroke-width:1.5}
+.eng .case{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 4}
+.eng .ch{fill:rgba(124,198,255,.2)}
+.eng .port{fill:none;stroke:#082039;stroke-width:12;stroke-linecap:round}
+.eng .stem{stroke:var(--line);stroke-width:3}
+.eng .rodo{stroke:var(--line);stroke-width:14;stroke-linecap:round}
+.eng .rodi{stroke:var(--m);stroke-width:10;stroke-linecap:round}
+.eng .rg{stroke:var(--line);stroke-width:1;opacity:.6;fill:none}
+.eng .spark{fill:var(--y);opacity:0}
+.eng .spray{fill:rgba(255,210,63,.6);opacity:0}
+.eng .knock{fill:var(--bad);font:700 16px "Barlow Condensed";opacity:0}
+.eng .hit{fill:transparent}
+.eng .lab{font-size:12px;fill:var(--ink)}.eng .ll{stroke:var(--mut);stroke-width:1}.eng .ld{fill:var(--y)}
+.eng g.hl .m{fill:rgba(255,107,61,.5);stroke:var(--acc)}.eng g.hl .rodo,.eng g.hl .stem{stroke:var(--acc)}.eng g.hl .rodi{stroke:#9a4327}
+.eng g.ok .m{fill:rgba(126,224,176,.5);stroke:var(--ok)}.eng g.ok .rodo,.eng g.ok .stem{stroke:var(--ok)}
+.eng g.bad .m{fill:rgba(255,122,122,.4);stroke:var(--bad)}.eng g.bad .rodo,.eng g.bad .stem{stroke:var(--bad)}
+.eng .tapme{cursor:pointer}
+.eng .pop{animation:pop .45s ease-out}
+@keyframes pop{from{opacity:0}}
+.eng .t9{font-size:10px;fill:var(--ink)}.eng .t12{font:700 15px "Barlow Condensed";fill:var(--ink)}.eng .tc{text-anchor:middle}.eng .te{text-anchor:end}
+.eng .chain{fill:none;stroke:var(--line);stroke-width:5;stroke-dasharray:5 4}
+.eng .spr{stroke-dasharray:3 2.5;stroke-width:4}
+.eng .mark{fill:var(--y)}.eng .tick{stroke:var(--acc);stroke-width:3}
+.eng .shoe{stroke:var(--mut);stroke-width:7;stroke-linecap:round;fill:none}
+.eng .pipe{fill:none;stroke-width:6;stroke-dasharray:9 6;stroke-linecap:round}
+.eng .cold{stroke:#7cc6ff}.eng .hot{stroke:#ffb07a}.eng .exh{stroke:var(--acc)}.eng .oil{stroke:var(--y)}.eng .cool{stroke:#7cc6ff}
+.eng .drain{fill:none;stroke:var(--y);stroke-width:1.5;stroke-dasharray:2 4;opacity:.6}
+.eng .bl,.eng .fins,.eng .thr,.eng .flap,.eng .shaft{stroke:var(--line);stroke-width:2;fill:none}
+.eng .oilv{fill:rgba(255,210,63,.4)}
+.eng .warn circle{fill:#3a1010;stroke:var(--bad)}.eng .warn text{fill:var(--bad);font:700 10px Barlow;text-anchor:middle}.eng .warn.on circle{fill:var(--bad)}.eng .warn.on text{fill:#2a0505}
+.eng .starve rect{stroke:var(--bad)}
+.eng .v6c.fire .m{fill:var(--acc)}
+.eng .crl{stroke:var(--mut);stroke-width:2;stroke-dasharray:6 4}
+.vc{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;margin-top:6px}
+.vc label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);flex:1 1 240px}
+input[type=range]{flex:1;accent-color:var(--acc);min-height:44px}
+.sm{min-height:44px;padding:6px 16px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-size:15px}
+.sm.on{background:var(--line);color:var(--bg)}
+.ro{font:600 19px/1.2 "Barlow Condensed";text-align:center;margin-top:6px;min-height:1.2em}
+.ro small{display:block;font:500 14px Barlow;color:var(--mut)}
+.fo{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.fo span{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;border:1.5px solid var(--line);font-weight:700}
+.fo span.on{background:var(--acc);border-color:var(--acc);color:#1d0b03}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px 0}
+.flow span{padding:6px 10px;border-radius:8px;border:1.5px solid rgba(207,227,247,.5);font-size:14px;font-weight:600;transition:background .2s}
+.flow i{color:var(--mut);font-style:normal}
+.flow span.on{background:#7cc6ff;color:var(--bg);border-color:#7cc6ff}
+</style>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:14px 0 6px;flex-wrap:wrap}
+.top h1{font-size:28px;letter-spacing:.3px}
+.top h1 b{color:var(--acc)}
+.stats{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid rgba(207,227,247,.45);border-radius:99px;padding:3px 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 28px;align-items:center;padding:8px 0 22px}
+.hero h2{font-size:clamp(36px,6.5vw,54px)}
+.hero p{color:var(--mut);margin:10px 0 0;max-width:34em}
+.next{background:var(--bg2);border:1.5px solid rgba(207,227,247,.3);border-radius:14px;padding:14px 16px;margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.next div{flex:1 1 180px}.next small{color:var(--mut);display:block}.next b{font:700 22px "Barlow Condensed"}
+</style>
+<style>
+.scene{display:block;width:100%;max-width:760px;margin:0 auto}
+.scene .tapme{cursor:pointer}
+.scene text{font-family:Barlow,sans-serif;fill:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.cols h3{font-size:22px;margin:0 0 8px}
+.item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(207,227,247,.35);background:var(--bg);margin-bottom:8px;min-height:56px}
+.item .tt{flex:1}.item b{display:block;font-weight:600}.item small{color:var(--mut)}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--acc);color:#1d0b03;white-space:nowrap}
+.tag.y{background:var(--y)}.tag.g{background:var(--ok)}.tag.n{background:transparent;color:var(--mut);border:1.5px solid rgba(207,227,247,.35)}
+.empty{color:var(--mut);padding:8px 2px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--y);color:#1d1405;font-weight:700;padding:10px 18px;border-radius:12px;z-index:30;max-width:92vw;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:opacity .3s;opacity:0;pointer-events:none}
+#toast.on{opacity:1}
+.opt small{display:block;color:var(--mut);font-size:14px}.opt .res{color:var(--y)}
+.opt:disabled{opacity:.5;cursor:default}
+.sub{font-size:22px;margin:16px 0 8px}
+.ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.up{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:12px;border:1.5px solid rgba(207,227,247,.35);background:var(--bg)}
+.up b{font:700 21px "Barlow Condensed"}.up p{margin:0;color:var(--mut);flex:1}
+.nm{font:600 17px Barlow;min-height:46px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);width:min(100%,320px)}
+</style>
+<div class="wrap">
+<header class="top"><h1 id="gname">Engine <b>Builder</b></h1><div class="stats"><span class="chip" id="cash">$0</span><span class="chip" id="rep">★ 3.0</span><span class="chip" id="stk">No streak yet</span></div></header>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<style>
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs button{flex:none;min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid rgba(207,227,247,.45);background:transparent;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--line);color:var(--bg);border-color:var(--line)}
+.band{background:var(--bg2);border-top:1.5px solid rgba(207,227,247,.25);padding:18px 0 60px;min-height:60vh}
+.world{margin:6px 0 26px}
+.world h3{font-size:28px}.world h3 span{color:var(--acc)}
+.world p{margin:2px 0 10px;color:var(--mut)}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.les{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(207,227,247,.35);background:var(--bg);min-height:64px;width:100%}
+.les .n{font:700 22px "Barlow Condensed";color:var(--acc);width:2.2em;flex:none}
+.les .tt{flex:1}.les .tt b{display:block;font-weight:600}.les .tt small{color:var(--mut)}
+.les .st{color:var(--y);letter-spacing:2px;white-space:nowrap}
+.les:disabled{opacity:.45;cursor:default}
+.les.done{border-color:var(--ok)}
+.panel{background:var(--bg);border:1.5px solid rgba(207,227,247,.35);border-radius:14px;padding:16px;margin-bottom:12px}
+.panel h3{font-size:24px;margin-bottom:6px}.panel p{margin:4px 0 12px;color:var(--mut)}
+.big{font:700 48px/1 "Barlow Condensed";color:var(--y)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+<div class="wrap"><nav class="tabs" role="tablist" id="tabs">
+<button role="tab" data-tab="garage" aria-selected="true">Garage</button>
+<button role="tab" data-tab="school" aria-selected="false">Tech school</button>
+<button role="tab" data-tab="shop" aria-selected="false">Shop</button>
+<button role="tab" data-tab="review" aria-selected="false">Review</button>
+</nav></div>
+<section class="band"><div class="wrap" id="view"></div></section>
+
+<style>
+#play{position:fixed;inset:0;background:var(--bg);z-index:20;display:grid;grid-template-rows:auto 1fr auto}
+#play[hidden]{display:none}
+.phead{display:flex;gap:12px;align-items:center;padding:10px 16px;max-width:760px;width:100%;margin:auto}
+.phead button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;font-size:18px;flex:none}
+.bar{flex:1;height:10px;border-radius:99px;background:rgba(207,227,247,.2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+#pbody{overflow-y:auto;padding:4px 16px 20px}
+#pbody>*{max-width:720px;margin-left:auto;margin-right:auto}
+#pbody h2{font-size:clamp(26px,5vw,34px);margin:6px auto 10px}
+.kind{color:var(--acc);font-weight:700;font-size:14px;margin-top:6px}
+.vis{background:var(--bg2);border:1.5px solid rgba(207,227,247,.25);border-radius:14px;padding:12px;margin-bottom:12px}
+.vis .eng{max-height:46vh}
+.txt{font-size:17px}.txt b{color:var(--y);font-weight:600}
+.opts,.tray{display:grid;gap:8px}
+.tray{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.opt{min-height:50px;padding:10px 14px;border-radius:12px;border:1.5px solid rgba(207,227,247,.5);background:var(--bg2);text-align:left;font-size:16px}
+.opt.ok{border-color:var(--ok);background:rgba(126,224,176,.2)}
+.opt.bad{border-color:var(--bad);background:rgba(255,122,122,.18)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.picked{margin:0 0 10px;padding-left:28px;font-weight:600;min-height:8px}
+.picked li{padding:4px 0;color:var(--ok)}
+.calc{display:flex;gap:10px;align-items:center}
+.calc input{font:600 22px Barlow;width:10em;min-height:50px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink)}
+.calc input.ok{border-color:var(--ok)}.calc input.bad{border-color:var(--bad)}
+.why{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--bg2);border-left:4px solid var(--y)}
+.why b{color:var(--y)}
+.pfoot{border-top:1.5px solid rgba(207,227,247,.2);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;max-width:760px;width:100%;margin:auto}
+#fb{flex:1;color:var(--mut);font-size:15px}
+.ticket{background:#f4efe2;color:#1c2633;border-radius:10px;padding:14px 16px;font-size:16px}
+.ticket .tk{font:700 13px Barlow;color:#a3361b;margin-bottom:4px}
+.ticket ul{margin:8px 0 0;padding-left:20px}
+.endc{text-align:center;padding-top:8vh}
+.endc .stars{font-size:52px;color:var(--y);letter-spacing:6px}
+</style>
+<div id="play" hidden role="dialog" aria-label="Lesson">
+<div class="phead"><button id="px" aria-label="Close lesson">✕</button><div class="bar"><i id="pbar"></i></div></div>
+<div id="pbody"></div>
+<div class="pfoot"><div id="fb" aria-live="polite"></div><button class="btn" id="pgo">Continue</button></div>
+</div>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const rad=d=>d*Math.PI/180, mod=(a,n)=>((a%n)+n)%n;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let anims=[],last=0;
+const loop=t=>{const dt=last?Math.min(50,t-last):16;last=t;for(const f of anims)f(dt);requestAnimationFrame(loop)};
+requestAnimationFrame(loop);
+
+const PARTS={crank:'Crankshaft',rod:'Connecting rod',piston:'Piston',cylinder:'Cylinder block',head:'Cylinder head',ivalve:'Intake valve',evalve:'Exhaust valve',icam:'Intake camshaft',ecam:'Exhaust camshaft',plug:'Spark plug',inj:'Fuel injector'};
+const LOBE='M-9,0 A9,9 0 0 0 9,0 L4,-21 A4,4 0 0 0 -4,-21 Z';
+const LABELS=[['icam','Intake cam',4,26,118,32,'s'],['ecam','Exhaust cam',296,26,182,32,'e'],['plug','Spark plug',296,8,157,16,'e'],['head','Cylinder head',4,62,78,68,'s'],['ivalve','Intake valve',4,142,116,121,'s'],['evalve','Exhaust valve',296,142,184,121,'e'],['piston','Piston',296,192,198,178,'e'],['cylinder','Cylinder wall',4,206,86,206,'s'],['rod','Connecting rod',4,252,145,252,'s'],['crank','Crankshaft',296,346,178,340,'e']];
+
+/* ---------- single cylinder ---------- */
+function cylSVG(o){
+  const inj=o.inj==='port'?`<g data-p="inj"><rect class="hit" x="54" y="50" width="34" height="40"/><rect class="m" x="66" y="52" width="10" height="30" rx="2" transform="rotate(-40 71 67)"/><path class="spray" d="M82,80 L124,106 L112,116 Z"/></g>`
+    :o.inj==='direct'?`<g data-p="inj"><rect class="hit" x="56" y="112" width="58" height="30"/><rect class="m" x="62" y="122" width="34" height="9" rx="2"/><path class="spray" d="M100,126 L160,114 L160,146 Z"/></g>`:'';
+  const lab=o.labels?`<g pointer-events="none">${LABELS.map(([p,t,lx,ly,px,py,a])=>{const w=t.length*6.1,ex=a==='s'?lx+w+2:lx-w-2;return `<line class="ll" x1="${ex}" y1="${ly-4}" x2="${px}" y2="${py}"/><circle class="ld" cx="${px}" cy="${py}" r="2.5"/><text class="lab" x="${lx}" y="${ly}" text-anchor="${a==='s'?'start':'end'}">${t}</text>`}).join('')}</g>`:'';
+  return `<svg viewBox="0 0 300 400" class="eng" role="img" aria-label="Single-cylinder engine">
+<g data-p="cylinder"><path class="m" d="M86,122 H100 V272 H86 Z M200,122 H214 V272 H200 Z"/><path class="case" d="M86,272 V350 Q86,394 150,394 Q214,394 214,350 V272"/></g>
+<rect class="ch" x="100" y="122" width="100" height="10"/>
+<g data-p="head"><rect class="m" x="78" y="56" width="144" height="66" rx="6"/><path class="port pi" d="M18,90 H108 Q128,90 128,112"/><path class="port pe" d="M172,112 Q172,90 192,90 H282"/></g>
+${inj}
+<g data-p="rod"><line class="rodo" x1="150" y1="152" x2="150" y2="294"/><line class="rodi" x1="150" y1="152" x2="150" y2="294"/></g>
+<g data-p="piston"><g class="pst"><rect class="m" x="101" y="128" width="98" height="42" rx="3"/><path class="rg" d="M101,136 H199 M101,142 H199"/><circle class="m" cx="150" cy="152" r="6"/></g></g>
+<g data-p="crank"><circle class="hit" cx="150" cy="330" r="46"/><g class="crk"><path class="m" d="M118,338 A32,32 0 0 0 182,338 Z"/><rect class="m" x="140" y="286" width="20" height="52" rx="9"/><circle class="m" cx="150" cy="294" r="9"/></g><circle class="m" cx="150" cy="330" r="10"/></g>
+<g data-p="ivalve"><g class="iv"><rect class="hit" x="116" y="42" width="24" height="84"/><line class="stem" x1="128" y1="44" x2="128" y2="118"/><path class="m" d="M113,122 H143 L134,115 H122 Z"/></g></g>
+<g data-p="evalve"><g class="ev"><rect class="hit" x="160" y="42" width="24" height="84"/><line class="stem" x1="172" y1="44" x2="172" y2="118"/><path class="m" d="M157,122 H187 L178,115 H166 Z"/></g></g>
+<g data-p="icam"><g class="ic" transform="translate(128 34)"><circle class="hit" r="24"/><path class="m" d="${LOBE}"/><circle r="2.5" fill="var(--line)"/></g></g>
+<g data-p="ecam"><g class="ec" transform="translate(172 34)"><circle class="hit" r="24"/><path class="m" d="${LOBE}"/><circle r="2.5" fill="var(--line)"/></g></g>
+<g data-p="plug"><rect class="hit" x="140" y="0" width="20" height="120"/><rect class="m" x="144" y="2" width="12" height="30" rx="3"/><rect class="m" x="146.5" y="32" width="7" height="86"/><circle class="spark" cx="150" cy="124" r="9"/></g>
+<text class="knock" x="150" y="290" text-anchor="middle">KNOCK</text>
+${lab}</svg>`;
+}
+function strokeName(c){return c<180?'Intake':c<360?'Compression':c<540?'Power':'Exhaust'}
+function makeCyl(el,o){
+  o=Object.assign({auto:true,theta:60,off:0,adv:0,hl:[],hide:[],ctrl:[],ro:true},o);
+  if(RM||o.tap||o.build)o.auto=false;
+  const cs=o.ctrl;
+  let h=cylSVG(o);
+  if(o.ro&&!o.tap&&!o.build)h+='<div class="ro"></div>';
+  if(cs.length){h+='<div class="vc">';
+    if(cs.includes('play'))h+=`<button class="sm" data-a="play">${o.auto?'Pause':'Play'}</button>`;
+    if(cs.includes('scrub'))h+='<label>Crank angle<input type="range" data-a="scrub" min="0" max="719" step="1"></label>';
+    if(cs.includes('off'))h+=`<label>Advance<input type="range" data-a="off" min="-30" max="30" step="1" value="${o.off}">Retard</label>`;
+    if(cs.includes('adv'))h+=`<label>Spark advance<input type="range" data-a="adv" min="0" max="45" step="1" value="${o.adv}"></label>`;
+    h+='</div>'}
+  el.innerHTML=h;
+  const q=s=>el.querySelector(s);
+  const pst=q('.pst'),rods=el.querySelectorAll('.rodo,.rodi'),crk=q('.crk'),iv=q('.iv'),ev=q('.ev'),ic=q('.ic'),ec=q('.ec'),ch=q('.ch'),sp=q('.spark'),pi=q('.pi'),pe=q('.pe'),spray=q('.spray'),kn=q('.knock'),ro=q('.ro'),scrub=q('[data-a=scrub]'),pbtn=q('[data-a=play]');
+  let th=o.theta,playing=o.auto;
+  for(const p of o.hl){const g=q(`[data-p="${p}"]`);if(g)g.classList.add('hl')}
+  for(const p of o.hide){const g=q(`[data-p="${p}"]`);if(g)g.style.display='none'}
+  if(o.build)ch.style.display='none';
+  function draw(){
+    const c=mod(th,720),r=36,L=142,s=Math.sin(rad(th)),co=Math.cos(rad(th));
+    const py=330-r*co-Math.sqrt(L*L-(r*s)**2),top=py-24,cx=150+r*s,cy=330-r*co;
+    pst.setAttribute('transform',`translate(0 ${top-128})`);
+    rods.forEach(l=>{l.setAttribute('y1',py);l.setAttribute('x2',cx);l.setAttribute('y2',cy)});
+    crk.setAttribute('transform',`rotate(${th} 150 330)`);
+    const a=mod(c-o.off,720);
+    const li=a<180?Math.sin(rad(a))*16:0,le=a>=540?Math.sin(rad(a-540))*16:0;
+    iv.setAttribute('transform',`translate(0 ${li})`);ev.setAttribute('transform',`translate(0 ${le})`);
+    ic.setAttribute('transform',`translate(128 34) rotate(${(c-90-o.off)/2+180})`);
+    ec.setAttribute('transform',`translate(172 34) rotate(${(c-630-o.off)/2+180})`);
+    ch.setAttribute('height',Math.max(2,top-122));
+    const sc=360-o.adv;let col;
+    if(c<180)col=`rgba(124,198,255,${.15+.25*c/180})`;
+    else if(c<sc)col=`rgba(124,198,255,${.4+.35*(c-180)/(sc-180)})`;
+    else if(c<540){const k=(c-sc)/(540-sc);col=`rgba(255,107,61,${.95-.65*k})`}
+    else col='rgba(150,160,175,.45)';
+    ch.style.fill=col;
+    sp.style.opacity=(c>=sc-4&&c<=sc+12)?1:0;
+    pi.style.stroke=li>1?`rgba(124,198,255,${.35+li/16*.65})`:'';
+    pe.style.stroke=le>1?`rgba(255,150,100,${.35+le/16*.65})`:'';
+    if(spray)spray.style.opacity=o.inj==='port'?(a>10&&a<170?1:0):(c>30&&c<150?1:0);
+    const knock=o.adv>=36;
+    kn.style.opacity=knock&&c>=sc&&c<sc+70&&Math.floor(c/8)%2?1:0;
+    if(ro){let t=`${strokeName(c)} stroke · ${Math.round(c)}° of 720°`,sub='';
+      if(cs.includes('off'))sub=o.off===0?'Cams on base timing':`Cams ${Math.abs(o.off)}° ${o.off<0?'advanced (valves open earlier)':'retarded (valves open later)'}`;
+      if(cs.includes('adv'))sub=`Spark fires ${o.adv}° before top dead center`+(knock?' — too early: knock!':o.adv<6?' — too late: pressure peaks after the piston is already moving away':' — strong, smooth push');
+      ro.innerHTML=t+(sub?`<small>${sub}</small>`:'')}
+    if(scrub&&document.activeElement!==scrub)scrub.value=Math.round(c);
+  }
+  draw();
+  anims.push(dt=>{if(playing){th+=dt*.18*(o.speed||1);draw()}});
+  if(pbtn)pbtn.onclick=()=>{playing=!playing;pbtn.textContent=playing?'Pause':'Play'};
+  if(scrub)scrub.oninput=()=>{playing=false;if(pbtn)pbtn.textContent='Play';th=+scrub.value;draw()};
+  const offI=q('[data-a=off]');if(offI)offI.oninput=()=>{o.off=+offI.value;draw()};
+  const advI=q('[data-a=adv]');if(advI)advI.oninput=()=>{o.adv=+advI.value;draw()};
+  if(o.tap)el.querySelectorAll('[data-p]').forEach(g=>{g.classList.add('tapme');g.addEventListener('click',()=>o.onTap(g.dataset.p,g))});
+  return {g:p=>q(`[data-p="${p}"]`),play(){ch.style.display='';if(!RM)playing=true}};
+}
+
+/* ---------- timing chain ---------- */
+function makeTiming(el,o){
+  o=Object.assign({stretch:0,ctrl:['play']},o);
+  let th=0,lag=o.stretch,playing=!RM;
+  el.innerHTML=`<svg viewBox="0 0 300 300" class="eng" role="img" aria-label="Timing chain drive">
+<path class="chain" d="M132,250 L54,60 A36,36 0 0 1 90,24 L210,24 A36,36 0 0 1 246,60 L168,250 A18,18 0 0 1 132,250 Z"/>
+<path class="shoe" d="M102,196 L71,120"/><line class="bl" x1="86" y1="158" x2="58" y2="170"/><circle class="m" cx="52" cy="172" r="8"/>
+<text class="t9" x="6" y="196">Tensioner</text><text class="t9" x="6" y="208">(oil-fed)</text>
+<line class="tick" x1="90" y1="98" x2="90" y2="108"/><line class="tick" x1="210" y1="98" x2="210" y2="108"/><line class="tick" x1="150" y1="222" x2="150" y2="230"/>
+<g class="cs1"><circle class="m spr" r="34"/><circle class="m" r="6"/><circle class="mark" cx="0" cy="26" r="4.5"/></g>
+<g class="cs2"><circle class="m spr" r="34"/><circle class="m" r="6"/><circle class="mark" cx="0" cy="26" r="4.5"/></g>
+<g class="ks"><circle class="m spr" r="16"/><circle class="mark" cx="0" cy="-9" r="3.5"/></g>
+<text class="t9 tc" x="90" y="12">Intake cam sprocket</text><text class="t9 tc" x="210" y="12">Exhaust cam sprocket</text><text class="t9 tc" x="150" y="290">Crank sprocket</text>
+<text class="t9" x="214" y="190">Orange ticks: alignment</text><text class="t9" x="214" y="202">marks on the engine</text>
+</svg><div class="ro"></div><div class="vc"><button class="sm" data-a="play">${playing?'Pause':'Play'}</button><button class="sm" data-a="line">Line up the marks</button>${o.ctrl.includes('stretch')?`<label>Chain wear<input type="range" data-a="st" min="0" max="20" step="1" value="${lag}"></label>`:''}</div>`;
+  const q=s=>el.querySelector(s),c1=q('.cs1'),c2=q('.cs2'),k=q('.ks'),chain=q('.chain'),ro=q('.ro'),pb=q('[data-a=play]');
+  function draw(){
+    const ca=(th-lag)/2;
+    c1.setAttribute('transform',`translate(90 60) rotate(${ca})`);c2.setAttribute('transform',`translate(210 60) rotate(${ca})`);
+    k.setAttribute('transform',`translate(150 250) rotate(${th})`);
+    chain.style.strokeDashoffset=-th*.314;
+    ro.innerHTML=`Crank ${Math.round(mod(th,720))}° · cams ${Math.round(mod(ca,360))}°<small>${lag===0?'Chain like new — cams exactly in step with the crank':`Cams lag ${lag}° of crank rotation`+(lag>=8?' — past the PCM’s limit: P0016 sets':' — small enough that the PCM tolerates it')}</small>`;
+  }
+  draw();
+  anims.push(dt=>{if(playing){th+=dt*.09;draw()}});
+  pb.onclick=()=>{playing=!playing;pb.textContent=playing?'Pause':'Play'};
+  q('[data-a=line]').onclick=()=>{playing=false;pb.textContent='Play';th=0;draw()};
+  const st=q('[data-a=st]');if(st)st.oninput=()=>{lag=+st.value;draw()};
+}
+
+/* ---------- V6 firing ---------- */
+function makeV6(el){
+  const FO=[1,4,2,5,3,6],pos={1:[90,70],2:[150,70],3:[210,70],4:[112,150],5:[172,150],6:[232,150]};
+  let th=0,playing=!RM;
+  el.innerHTML=`<svg viewBox="0 0 300 220" class="eng" role="img" aria-label="V6 firing order, top view">
+<text class="t9 tc" x="150" y="30">Bank 1 · passenger side</text><text class="t9 tc" x="170" y="204">Bank 2 · driver side</text>
+<line class="crl" x1="50" y1="110" x2="275" y2="110"/><text class="t9" x="2" y="106">Front</text><text class="t9" x="2" y="118">of engine</text>
+${Object.entries(pos).map(([n,[x,y]])=>`<g class="v6c" data-n="${n}"><circle class="m" cx="${x}" cy="${y}" r="24"/><text class="t12 tc" x="${x}" y="${y+5}">${n}</text></g>`).join('')}
+</svg><div class="fo">${FO.map(n=>`<span data-n="${n}">${n}</span>`).join('')}</div><div class="ro"></div><div class="vc"><button class="sm" data-a="play">${playing?'Pause':'Play'}</button></div>`;
+  const ro=el.querySelector('.ro'),pb=el.querySelector('[data-a=play]');
+  function draw(){const c=mod(th,720),f=FO[Math.floor(c/120)];
+    el.querySelectorAll('[data-n]').forEach(e=>e.classList.toggle(e.tagName==='g'?'fire':'on',+e.dataset.n===f));
+    ro.innerHTML=`Cylinder ${f} fires<small>Crank at ${Math.round(c)}° — the next cylinder fires 120° later</small>`}
+  draw();anims.push(dt=>{if(playing){th+=dt*.06;draw()}});
+  pb.onclick=()=>{playing=!playing;pb.textContent=playing?'Pause':'Play'};
+}
+
+/* ---------- layouts ---------- */
+function makeLayouts(el){
+  const cyl=(x,y,rot,cx,cy)=>`<g transform="rotate(${rot} ${cx} ${cy})"><rect class="m" x="${x}" y="${y}" width="30" height="66" rx="3"/><rect class="m" x="${x+3}" y="${y+30}" width="24" height="16"/><line class="bl" x1="${x+15}" y1="${y+46}" x2="${cx}" y2="${cy}"/></g>`;
+  el.innerHTML=`<svg viewBox="0 0 330 190" class="eng" role="img" aria-label="Inline, V and flat engine layouts, front view">
+${cyl(40,40,0,55,140)}<circle class="m" cx="55" cy="140" r="11"/><text class="t12 tc" x="55" y="172">Inline</text><text class="t9 tc" x="55" y="186">others hide behind</text>
+${cyl(150,52,-30,165,140)}${cyl(150,52,30,165,140)}<circle class="m" cx="165" cy="140" r="11"/><text class="t12 tc" x="165" y="172">V</text><text class="t9 tc" x="165" y="186">two banks, one crank</text>
+<g transform="rotate(-90 275 112)">${cyl(260,20,0,275,112).replace(/<g[^>]*>|<\/g>/g,'')}</g><g transform="rotate(90 275 112)">${cyl(260,20,0,275,112).replace(/<g[^>]*>|<\/g>/g,'')}</g><circle class="m" cx="275" cy="112" r="11"/><text class="t12 tc" x="275" y="172">Flat (boxer)</text><text class="t9 tc" x="275" y="186">pistons punch outward</text>
+</svg>`;
+}
+
+/* ---------- turbo ---------- */
+function makeTurbo(el){
+  let load=25,boost=0,dash=0,spin=0;
+  el.innerHTML=`<svg viewBox="0 0 340 250" class="eng" role="img" aria-label="Turbocharger system">
+<path class="pipe cold pc" d="M56,40 H82"/><path class="pipe hot pc" d="M118,40 H140"/><path class="pipe cold pc" d="M210,40 H262 V94"/>
+<path class="pipe exh pe1" d="M200,150 H118"/><path class="pipe exh pe1" d="M82,150 H40 V236 H6"/><path class="pipe exh wg" d="M150,150 V196 H40"/>
+<rect class="m" x="6" y="24" width="50" height="32" rx="4"/><text class="t9 tc" x="31" y="44">Air filter</text>
+<rect class="m" x="140" y="20" width="70" height="40" rx="4"/><path class="fins" d="M150,24V56M160,24V56M170,24V56M180,24V56M190,24V56M200,24V56"/><text class="t9 tc" x="175" y="74">Intercooler</text>
+<g transform="translate(236 40)"><circle class="m" r="9"/><line class="thr" x1="-8" y1="0" x2="8" y2="0"/></g><text class="t9 tc" x="236" y="22">Throttle</text>
+<rect class="m" x="200" y="94" width="124" height="86" rx="8"/><text class="t12 tc" x="262" y="134">Engine</text><text class="t9 tc" x="262" y="152">air in · exhaust out</text>
+<line class="shaft" x1="100" y1="58" x2="100" y2="132"/><text class="t9" x="106" y="98">Shared shaft</text>
+<g transform="translate(100 40)"><circle class="m" r="18"/><g class="cw"><path class="bl" d="M0,-13V13M-13,0H13M-9,-9L9,9M-9,9L9,-9"/></g></g><text class="t9 tc" x="100" y="14">Compressor</text>
+<g transform="translate(100 150)"><circle class="m" r="18"/><g class="tw"><path class="bl" d="M0,-13V13M-13,0H13M-9,-9L9,9M-9,9L9,-9"/></g></g><text class="t9 tc" x="100" y="182">Turbine</text>
+<line class="flap" x1="140" y1="172" x2="160" y2="172"/><text class="t9" x="158" y="190">Wastegate</text>
+<text class="t9" x="48" y="230">To catalytic converter</text>
+</svg><div class="ro"></div><div class="vc"><label>Throttle<input type="range" data-a="load" min="0" max="100" value="${load}"></label></div>`;
+  const q=s=>el.querySelector(s),pcs=el.querySelectorAll('.pc'),pes=el.querySelectorAll('.pe1'),wg=q('.wg'),cw=q('.cw'),tw=q('.tw'),flap=q('.flap'),thr=q('.thr'),ro=q('.ro');
+  q('[data-a=load]').oninput=e=>{load=+e.target.value};
+  anims.push(dt=>{
+    const raw=load*.26,target=Math.min(raw,15);
+    boost=RM?target:boost+(target-boost)*(1-Math.exp(-dt/900));
+    const k=raw>15&&boost>14?Math.min(1,(raw-15)/6):0;
+    if(!RM){dash-=dt*(.02+load*.0012);spin+=dt*(boost*2+load*.3)*.05}
+    pcs.forEach(p=>p.style.strokeDashoffset=dash*(1+boost/14.7));pes.forEach(p=>p.style.strokeDashoffset=dash*1.4);
+    wg.style.strokeDashoffset=dash*1.4;wg.style.opacity=.12+.88*k;
+    flap.setAttribute('transform',`rotate(${k*55} 150 172)`);thr.setAttribute('transform',`rotate(${-load*.85})`);
+    cw.setAttribute('transform',`rotate(${spin})`);tw.setAttribute('transform',`rotate(${-spin})`);
+    ro.innerHTML=`Boost ${boost.toFixed(1)} psi · pressure ratio ${((14.7+boost)/14.7).toFixed(2)}<small>${k>.05?'Wastegate open — dumping exhaust around the turbine to cap boost at 15 psi':boost<target-1?'Turbo spooling up… that delay is turbo lag':'Wastegate closed — all exhaust spins the turbine'}</small>`;
+  });
+}
+
+/* ---------- oil ---------- */
+function makeOil(el){
+  let low=false,rpm=800,dash=0,t=0;
+  const boxes=[[50,'Crank + rod','bearings',80],[116,'Cams + VCT','phasers',146],[186,'Timing chain','tensioner',220],[258,'Turbo','bearings',287]];
+  el.innerHTML=`<svg viewBox="0 0 320 262" class="eng" role="img" aria-label="Engine oil system">
+<rect class="m" x="60" y="222" width="202" height="34" rx="6"/><rect class="oilv" x="62" y="230" width="198" height="24"/><text class="t9 tc" x="190" y="246">Oil pan (sump)</text>
+<path class="pipe oil po" d="M100,240 H30 V230"/>
+<g transform="translate(30 214)"><circle class="m" r="16"/><g class="pw"><path class="bl" d="M0,-11V11M-11,0H11"/></g></g><text class="t9" x="50" y="216">Pump</text>
+<path class="pipe oil po" d="M30,198 V186"/><rect class="m" x="14" y="146" width="32" height="40" rx="6"/><text class="t9" x="50" y="172">Filter</text>
+<path class="pipe oil po" d="M30,146 V64 H300"/><text class="t9" x="110" y="56">Main oil gallery</text>
+${boxes.map(([x,a,b,bx],i)=>`<path class="pipe oil po" d="M${bx},64 V92"/><g class="bx${i}"><rect class="m" x="${x}" y="92" width="${i===3?56:i===2?66:60}" height="40" rx="6"/><text class="t9 tc" x="${bx}" y="109">${a}</text><text class="t9 tc" x="${bx}" y="122">${b}</text></g><path class="drain" d="M${bx},132 V${i===3?200:222}${i===3?' Q287,222 262,232':''}"/>`).join('')}
+<g class="warn"><circle cx="300" cy="22" r="13"/><text x="300" y="26">OIL</text></g>
+</svg><div class="ro"></div><div class="vc"><button class="sm" data-a="low">Simulate low oil</button><label>Engine speed<input type="range" data-a="rpm" min="700" max="5000" step="100" value="${rpm}"></label></div>`;
+  const q=s=>el.querySelector(s),pos=el.querySelectorAll('.po'),lv=q('.oilv'),warn=q('.warn'),ro=q('.ro'),pw=q('.pw'),lb=q('[data-a=low]');
+  q('[data-a=rpm]').oninput=e=>{rpm=+e.target.value};
+  lb.onclick=()=>{low=!low;lb.classList.toggle('on',low);lb.textContent=low?'Top the oil back up':'Simulate low oil';
+    lv.setAttribute('y',low?246:230);lv.setAttribute('height',low?8:24);
+    [1,2].forEach(i=>q('.bx'+i).classList.toggle('starve',low))};
+  anims.push(dt=>{t+=dt;
+    const p=low?3+6*Math.abs(Math.sin(t/260))*Math.random():18+rpm*.008;
+    if(!RM){dash-=dt*p*.0012;pw.setAttribute('transform',`rotate(${dash*-20})`)}
+    pos.forEach(e=>{e.style.strokeDashoffset=dash;e.style.opacity=low?.35:1});
+    warn.classList.toggle('on',p<7);
+    ro.innerHTML=`Oil pressure ${Math.round(p)} psi<small>${low?'Pickup is sucking air — pressure collapses. Phasers and the chain tensioner lose their oil first.':rpm<1200?'Warm idle: lower pressure is normal':'Pressure rises with engine speed'}</small>`;
+  });
+}
+
+/* ---------- cooling ---------- */
+function makeCool(el){
+  let T=70,mode='normal',dash=0,fan=0;
+  el.innerHTML=`<svg viewBox="0 0 320 250" class="eng" role="img" aria-label="Engine cooling system">
+<rect class="m" x="250" y="20" width="56" height="200" rx="4"/><path class="fins" d="${Array.from({length:15},(_,i)=>`M254,${32+i*12}H302`).join('')}"/><text class="t9 tc" x="278" y="234">Radiator</text>
+<g transform="translate(278 120)" opacity=".85"><g class="fan"><path class="bl" d="M0,-20V20M-20,0H20" stroke-width="5"/></g></g><text class="t9 tc" x="278" y="152">Fan</text>
+<path class="pipe cool rad" d="M230,101 V40 H250"/><path class="pipe cool rad" d="M250,210 V240 H40 V206"/><path class="pipe cool byp" d="M230,119 V224 H48 V206"/>
+<path class="pipe cool cc" d="M56,190 H70"/><path class="pipe cool cc" d="M200,110 H221"/>
+<rect class="m" x="70" y="92" width="130" height="44" rx="5"/><text class="t9 tc" x="135" y="118">Cylinder heads</text>
+<rect class="m" x="70" y="140" width="130" height="70" rx="5"/><text class="t9 tc" x="135" y="178">Block water jacket</text>
+<g transform="translate(40 190)"><circle class="m" r="16"/><g class="imp"><path class="bl" d="M0,-11V11M-11,0H11"/></g></g><text class="t9" x="8" y="168">Water pump</text>
+<g transform="translate(230 110)"><circle class="m" r="9"/><line class="flap tv" x1="-7" y1="0" x2="7" y2="0"/></g><text class="t9 te" x="246" y="86">Thermostat</text><text class="t9" x="236" y="176">Bypass</text>
+</svg><div class="ro"></div><div class="vc"><button class="sm on" data-m="normal">Normal</button><button class="sm" data-m="open">Stuck open</button><button class="sm" data-m="closed">Stuck closed</button><button class="sm" data-a="cold">Restart cold</button></div>`;
+  const q=s=>el.querySelector(s),rads=el.querySelectorAll('.rad'),byp=q('.byp'),ccs=el.querySelectorAll('.cc'),tv=q('.tv'),fn=q('.fan'),imp=q('.imp'),ro=q('.ro');
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;el.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));T=70});
+  q('[data-a=cold]').onclick=()=>{T=70};
+  anims.push(dt=>{
+    const open=mode==='open'?1:mode==='closed'?0:Math.max(0,Math.min(1,(T-195)/12));
+    T+=dt*(.016-open*.00027*(T-100));if(T>262)T=262;
+    if(!RM){dash-=dt*.03;if(T>215)fan+=dt*.6;imp.setAttribute('transform',`rotate(${dash*-15})`)}
+    rads.forEach(p=>{p.style.opacity=.12+.88*open;p.style.strokeDashoffset=dash});
+    byp.style.opacity=.12+.88*(1-open);byp.style.strokeDashoffset=dash;ccs.forEach(p=>p.style.strokeDashoffset=dash);
+    tv.setAttribute('transform',`rotate(${open*90})`);fn.setAttribute('transform',`rotate(${fan})`);
+    const note=T>240?'OVERHEATING — coolant can’t reach the radiator':mode==='open'&&T>150?'Stuck open: the engine never reaches operating temperature (often sets P0128)':open<.05?'Thermostat closed: coolant loops through the bypass so the engine warms fast':'Thermostat opening to hold about 195–200°F';
+    ro.innerHTML=`Coolant ${Math.round(T)}°F<small>${note}</small>`;
+  });
+}
+
+/* ---------- compression ratio ---------- */
+function makeCR(el){
+  const col=(x,top,lbl,both)=>`<rect class="m" x="${x-6}" y="20" width="6" height="170"/><rect class="m" x="${x+90}" y="20" width="6" height="170"/><rect class="m" x="${x-6}" y="12" width="102" height="10"/>
+<rect x="${x}" y="22" width="90" height="20" fill="rgba(255,107,61,.6)"/>${both?`<rect x="${x}" y="42" width="90" height="${top-42}" fill="rgba(124,198,255,.45)"/>`:''}
+<rect class="m" x="${x+1}" y="${top}" width="88" height="34" rx="3"/><text class="t12 tc" x="${x+45}" y="${top+60}">${lbl}</text>`;
+  el.innerHTML=`<svg viewBox="0 0 300 250" class="eng" role="img" aria-label="Compression ratio diagram">
+${col(24,162,'Piston at bottom (BDC)',true)}${col(186,42,'Piston at top (TDC)',false)}
+<text class="t9 tc" x="69" y="35">clearance 50 cc</text><text class="t9 tc" x="69" y="104">swept 500 cc</text><text class="t9 tc" x="231" y="35">clearance 50 cc</text>
+<text class="t12 tc" x="150" y="244">(500 + 50) ÷ 50 = 11 : 1</text></svg>`;
+}
+
+/* ---------- flow chips ---------- */
+function makeFlow(el,o){
+  el.innerHTML=`<div class="flow">${o.steps.map((s,i)=>`${i?'<i>→</i>':''}<span>${s}</span>`).join('')}</div>`;
+  const sp=el.querySelectorAll('span');let t=0;
+  if(!RM)anims.push(dt=>{t+=dt;const i=Math.floor(t/550)%sp.length;sp.forEach((s,j)=>s.classList.toggle('on',j===i))});
+}
+function mountV(el,v){return({cyl:makeCyl,timing:makeTiming,v6:makeV6,layouts:makeLayouts,turbo:makeTurbo,oil:makeOil,cool:makeCool,cr:makeCR,flow:makeFlow})[v.k](el,v)}
+
+/* ---------- content ---------- */
+const I=(h,b,v)=>({t:'info',h,b,v}),Q=(q,opts,why,v)=>({t:'quiz',q,opts,why,v}),T=(q,part,why,v)=>({t:'tap',q,part,why,v:v||{k:'cyl',theta:100}}),O=(q,items,why)=>({t:'order',q,items,why}),C=(q,ans,tol,unit,why,v)=>({t:'calc',q,ans,tol,unit,why,v}),B=(q,stages,why)=>({t:'build',q,stages,why});
+const RO=(h,veh,said,facts,v)=>I(h,`<div class="ticket"><div class="tk">Repair order</div><div><b>Vehicle:</b> ${veh}</div><div><b>Customer says:</b> ${said}</div><ul>${facts.map(f=>`<li>${f}</li>`).join('')}</ul></div>`,v);
+const cyl=(x)=>Object.assign({k:'cyl'},x);
+
+const WORLDS=[
+{id:'w1',t:'The single cylinder',s:'Every engine is built from this one repeating unit.',L:[
+ {id:'w1l1',t:'Meet the cylinder',d:'The parts and what each one does',cards:[
+  I('An engine is an air pump that burns fuel','Every piston engine, from a lawn mower to a twin-turbo V6, is built from one repeating unit: <b>the cylinder</b>. Burning fuel shoves a piston down, and the crankshaft turns that shove into rotation.<br><br>In every drawing here, <b>intake is on the left</b> (blue air coming in) and <b>exhaust is on the right</b>.',cyl({labels:true,ctrl:['play']})),
+  I('What moves, what doesn’t','The <b>block</b> and <b>cylinder head</b> stay still. Inside them the <b>piston</b> slides, the <b>connecting rod</b> rocks, the <b>crankshaft</b> spins, and the <b>valves</b> open and close, pushed by <b>camshafts</b> spinning on top.',cyl({hl:['piston','rod','crank'],ctrl:['play']})),
+  T('Tap the piston.','piston','The piston is the moving plug at the bottom of the combustion chamber. Rings around it seal against the cylinder wall so pressure can’t leak past.'),
+  T('Tap the connecting rod.','rod','The rod links the piston (through the wrist pin) to the crankshaft’s offset crankpin.'),
+  T('Tap the crankshaft.','crank','The crank’s offset throws work like bicycle pedals: straight-line pushes become rotation.'),
+  Q('What turns the piston’s up-and-down motion into rotation?',['The crankshaft','The camshaft','The flywheel','The timing chain'],'The crankpin is offset from the crank’s center, so every push on the rod turns the crank — exactly like your legs on bike pedals.'),
+  T('Tap the exhaust valve.','evalve','Exhaust valves are usually a little smaller than intake valves: pressure pushes exhaust out, but intake air has to be pulled in, so it gets the bigger door.'),
+  T('Tap the spark plug.','plug','The plug threads into the head right over the chamber and fires a spark across its gap to light the mixture.'),
+  Q('What opens the valves?',['Lobes on the camshafts','Air pressure in the port','The piston pushing them','The spark plug'],'Each cam lobe is an egg-shaped bump. As the cam spins, the bump pushes the valve open, and a spring snaps it shut again.'),
+  B('Build the cylinder. Tap the parts in the order you’d assemble them.',[['cylinder'],['crank'],['piston','rod'],['head'],['ivalve','evalve'],['icam','ecam'],['plug']],'Block first, then the crankshaft. Piston and rod go in together from the top and bolt to the crank. Then the head goes on, carrying the valves, the cams and finally the spark plug.')
+ ]},
+ {id:'w1l2',t:'The four strokes',d:'Intake, compression, power, exhaust',cards:[
+  I('Four strokes, two turns','Each <b>stroke</b> is one trip of the piston — half a turn of the crank. One full cycle takes four strokes, so the crank turns <b>twice (720°)</b> for every power stroke. Drag the slider to step through it yourself.',cyl({ctrl:['play','scrub']})),
+  I('1 · Intake','The piston moves down with the <b>intake valve open</b>. That creates low pressure, and air (with fuel) rushes in to fill the cylinder.',cyl({auto:false,theta:90,ctrl:['play','scrub']})),
+  I('2 · Compression','Both valves close. The piston rises and squeezes the mixture into about <b>a tenth of its starting space</b>. Squeezing packs it tight and heats it, which makes the burn far more powerful.',cyl({auto:false,theta:270,ctrl:['play','scrub']})),
+  I('3 · Power','Just before the top, the spark plug fires. The burning gas expands violently and shoves the piston down. This is the <b>only stroke that makes work</b> — the crank’s momentum (and the other cylinders) carry the other three.',cyl({auto:false,theta:440,ctrl:['play','scrub']})),
+  I('4 · Exhaust','Near the bottom, the <b>exhaust valve opens</b>. The piston rises and pushes the burnt gas out. Then intake starts again.',cyl({auto:false,theta:630,ctrl:['play','scrub']})),
+  O('Put the strokes in order, starting with intake.',['Intake','Compression','Power','Exhaust'],'Mechanics remember it as suck, squeeze, bang, blow.'),
+  Q('During compression, which valves are open?',['Neither','Intake only','Exhaust only','Both'],'Both are sealed shut. Otherwise the mixture would escape instead of being squeezed.',cyl({auto:false,theta:270,ro:false})),
+  Q('How many crankshaft revolutions does one complete four-stroke cycle take?',['2 (720°)','1 (360°)','4 (1,440°)','Half (180°)'],'Each stroke is 180°. Four strokes × 180° = 720°, two full turns.'),
+  Q('Which stroke is this?',['Exhaust','Intake','Power','Compression'],'The exhaust valve (right) is open and the piston is rising, pushing burnt gas out.',cyl({auto:false,theta:620,ro:false})),
+  Q('Which stroke is this?',['Power','Compression','Intake','Exhaust'],'Both valves are shut and the chamber is full of burning gas pushing the piston down.',cyl({auto:false,theta:430,ro:false})),
+  Q('Why does the spark fire slightly before the piston reaches the top?',['The burn takes time, so peak pressure lands just after the top','It helps the intake valve close','It cools the cylinder','It doesn’t — it fires exactly at the top'],'The flame needs a few milliseconds to spread. Firing early makes pressure peak right as the piston starts down, where it can push hardest. You’ll tune this yourself in World 5.'),
+  I('Bonus depth: valve overlap','Real cams hold the exhaust valve open a little into the intake stroke, and crack the intake open a little early. During this <b>overlap</b>, the rushing exhaust helps pull fresh air in. The animation keeps them separate so each stroke is easy to see.')
+ ]},
+ {id:'w1l3',t:'Air, fuel and spark',d:'What combustion needs, and the 14.7:1 ratio',cards:[
+  I('Three ingredients','Combustion needs <b>air</b> (the oxygen in it), <b>fuel</b>, and <b>ignition</b>. Compression makes the burn hit harder. The engine computer (<b>PCM</b>) measures how much air is coming in and meters fuel to match it.',cyl({ctrl:['play']})),
+  I('14.7 to 1','Gasoline burns completely at about <b>14.7 parts air to 1 part fuel, by mass</b>. That’s called stoichiometric.<br><br><b>Rich</b> = extra fuel: cooler burn, wasted fuel, black smoke.<br><b>Lean</b> = extra air: hotter burn, can misfire or knock.<br><br>Under heavy boost, turbo engines run a little rich on purpose — the extra fuel cools the chamber.'),
+  Q('An engine running at 12:1 air-fuel is…',['Rich','Lean','Stoichiometric'],'12:1 means less air per unit of fuel than 14.7:1, so there’s extra fuel. That’s rich.'),
+  Q('Which mixture tends to burn hotter?',['Slightly lean','Rich','They burn the same'],'Extra fuel in a rich mixture absorbs heat as it evaporates. Lean mixtures run hotter, which is why a lean condition under load can damage pistons.'),
+  Q('Why does squeezing the mixture before ignition make more power?',['Packed-together molecules burn fast and push hard as they expand','It adds more fuel','It cools the mixture','It holds the valves shut'],'Same mixture, smaller space: higher pressure and temperature when it lights, so more force on the piston.'),
+  C('A cylinder pulls in 0.6 grams of air. How many grams of fuel does a 14.7:1 mixture need?',.0408,.002,'g','0.6 ÷ 14.7 ≈ 0.041 g. Tiny — which is why injectors have to be so precise.')
+ ]},
+ {id:'w1l4',t:'Compression ratio',d:'Measuring the squeeze, and why knock limits it',cards:[
+  I('Measuring the squeeze','Compression ratio compares the space above the piston at the bottom (<b>BDC</b>) to the space left at the top (<b>TDC</b>).<br><br><b>CR = (swept volume + clearance volume) ÷ clearance volume</b>',{k:'cr'}),
+  C('A cylinder sweeps 500 cc and has 50 cc of clearance volume. What’s the compression ratio?',11,.05,': 1','(500 + 50) ÷ 50 = 11, so 11:1.',{k:'cr'}),
+  C('The 3.5L EcoBoost V6 sweeps about 582 cc per cylinder at 10.0:1 compression. How big is the clearance volume?',64.7,.7,'cc','10 = (582 + c) ÷ c → 10c = 582 + c → 9c = 582 → c ≈ 64.7 cc.'),
+  I('Knock','Squeeze too hard and the last bit of mixture <b>explodes on its own</b> before the flame reaches it. That sharp “ping” hammers pistons and can crack them. A fuel’s <b>octane rating</b> is its resistance to knock — premium fuel lets an engine run more compression or boost.'),
+  Q('What does raising the compression ratio do?',['More power and efficiency, but more risk of knock','Less power but smoother running','Nothing unless the engine is turbocharged','Lowers the octane the engine needs'],'Higher compression extracts more energy from each burn — until pressure and heat get high enough to cause knock.'),
+  Q('Why do turbo engines usually run lower compression than similar non-turbo engines?',['Boost already raises cylinder pressure, so lower CR keeps knock in check','Turbos need more room for exhaust','Lower CR makes more power on its own','Turbo pistons can’t be made taller'],'Boost packs extra air in before compression even starts. Lower static compression leaves headroom so that doesn’t tip into knock.')
+ ]}
+]},
+{id:'w2',t:'Timing is everything',s:'Cams, chains and moving the timing on the fly.',L:[
+ {id:'w2l1',t:'Cams and valves',d:'Lobes, lift and overhead cam layouts',cards:[
+  I('The camshaft','A camshaft is a rod with egg-shaped <b>lobes</b>. Each lobe pushes its valve open as it turns, and a valve spring closes it. <b>Lift</b> is how far the valve opens; <b>duration</b> is how long it stays open.',cyl({hl:['icam','ecam'],ctrl:['play']})),
+  Q('How fast does the camshaft spin compared with the crankshaft?',['Half as fast','The same speed','Twice as fast','A quarter as fast'],'Each valve opens once per cycle, and a cycle is two crank turns. So the cam turns once while the crank turns twice.'),
+  I('Where the cams sit','<b>Pushrod (OHV):</b> one cam down in the block, pushing rods up to rocker arms. Classic V8s.<br><b>SOHC:</b> one cam in each head.<br><b>DOHC:</b> two cams per head — one for intake, one for exhaust. This allows four valves per cylinder and separate timing for each cam. The 3.5L EcoBoost is DOHC.'),
+  Q('How many camshafts does a DOHC V6 have?',['4','2','1','6'],'Two heads (one per bank) × two cams per head = 4.'),
+  Q('What closes a valve after the lobe passes?',['The valve spring','The piston','Oil pressure','The next lobe'],'The cam only pushes. A stiff spring pulls the valve back onto its seat.'),
+  T('Tap the intake camshaft.','icam','The intake cam sits over the intake valve, on the left in these drawings.'),
+  Q('Why do many engines use four valves per cylinder instead of two?',['More total opening area, so the engine breathes better at high RPM','It makes the cam spin faster','It raises compression','Fewer parts to wear out'],'Two smaller valves have more total opening area than one big one fits, and they’re lighter, so they can open and close quickly at high RPM.')
+ ]},
+ {id:'w2l2',t:'The timing chain',d:'Keeping crank and cams in sync, and what wear does',cards:[
+  I('Keeping crank and cams in step','The crank and cams have to stay <b>locked together</b> so the valves open at exactly the right moment. A chain (or a rubber belt on some engines) links them. The cam sprocket has <b>twice the teeth</b> of the crank sprocket — that’s how the 2:1 speed ratio happens.',{k:'timing'}),
+  C('The crank sprocket has 21 teeth. How many teeth does the cam sprocket need?',42,0,'teeth','Twice the teeth means it turns half as fast: the 2:1 ratio the four-stroke cycle needs.'),
+  I('Guides and tensioner','The chain rides on plastic-faced <b>guides</b>. A <b>tensioner</b> pushes a shoe against the slack side to keep it tight. On many engines the tensioner is <b>fed by oil pressure</b> — so at cold start, before pressure builds, a worn chain can slap for a second or two. That’s the classic cold-start rattle.',{k:'timing'}),
+  I('Chain stretch','Chains don’t really stretch the steel. The <b>pins and links wear</b>, and all those tiny gaps add up to a longer chain. The cams start to <b>lag behind the crank</b>. Drag the wear slider, then tap “Line up the marks” and see whether they still meet.',{k:'timing',ctrl:['play','stretch'],stretch:12}),
+  Q('As a timing chain wears and lengthens, cam timing becomes…',['Retarded (late)','Advanced (early)','Unchanged'],'Extra chain length lets the cams fall behind the crank, so the valves open late.'),
+  Q('The PCM compares the crank and cam position sensors. What does code P0016 mean?',['Crank and cam positions don’t correlate (bank 1, sensor A)','Low oil pressure','Misfire in cylinder 1','Turbo overboost'],'P0016 is a crankshaft–camshaft position correlation code. A stretched chain is one common cause; a bad sensor or a stuck cam phaser are others.'),
+  Q('Why is a timing chain that jumps teeth so serious on an interference engine?',['Valves and pistons share space, so mistimed valves can hit the pistons','It drains the oil','It shuts the fuel off','It only affects idle quality'],'In an interference engine the valves reach down into space the piston uses at TDC. Timing is the only thing keeping them apart.'),
+  O('Order what happens as a timing chain wears out.',['Pins and links wear','The chain gets longer','The tensioner extends to take up slack','Cam timing falls behind the crank','The PCM sets a correlation code'],'The tensioner hides the wear for a long time — until it runs out of travel. That’s why the codes and noises seem to show up suddenly.')
+ ]},
+ {id:'w2l3',t:'Variable cam timing',d:'Phasers, solenoids and why oil matters',cards:[
+  I('Moving the cams while the engine runs','The best valve timing at idle isn’t the best at full power. A <b>cam phaser</b> sits between the sprocket and the cam and can rotate the cam a few degrees <b>ahead (advance)</b> or <b>behind (retard)</b> while the engine runs. Ford calls its system <b>Ti-VCT</b>: twin independent, so intake and exhaust cams move separately. Move the slider and watch when the valves open.',cyl({ctrl:['play','off']})),
+  I('Oil does the work','The PCM pulses a <b>VCT solenoid</b> (oil control valve). It steers pressurized oil into chambers inside the phaser, and that oil pressure rotates the cam. So VCT depends on <b>clean oil at the right level and pressure</b>. Dirty or low oil shows up first as cam timing codes.'),
+  Q('Advancing the intake cam makes the intake valve…',['Open earlier','Open later','Open wider','Stay closed longer at idle only'],'Advance means earlier in the cycle; retard means later. Lift (how far it opens) doesn’t change.'),
+  Q('On most engines with VCT, what physically rotates the cam phaser?',['Oil pressure, directed by the VCT solenoid','An electric motor inside the cam','Extra chain tension','Intake vacuum'],'Hydraulic phasers driven by oil pressure are the most common type. A few newer engines use electric phasers instead.'),
+  Q('A VCT solenoid stuck open could cause…',['Rough idle and cam timing codes','A coolant leak','Low tire pressure','A dead battery'],'If oil keeps flowing to the phaser, the cam sits at the wrong timing — usually felt as a rough idle and logged as a cam position code.'),
+  Q('Why change cam timing at all?',['To match valve timing to RPM and load for power, economy and emissions','To make the chain last longer','To raise oil pressure','To start the engine faster in winter'],'Late intake closing helps at high RPM, more overlap can cut emissions, and less overlap gives a smooth idle. VCT gets the best of each.')
+ ]}
+]},
+{id:'w3',t:'More cylinders',s:'Layouts, firing order and displacement.',L:[
+ {id:'w3l1',t:'Engine layouts',d:'Inline, V and flat',cards:[
+  I('Arranging cylinders','<b>Inline:</b> all cylinders in one row. Simple and smooth (an inline 6 is naturally balanced), but long.<br><b>V:</b> two banks sharing one crankshaft. Much shorter, so a V6 or V8 fits a smaller engine bay.<br><b>Flat (boxer):</b> two banks lying flat, pistons punching outward. Low and well balanced — Subaru and Porsche use them.',{k:'layouts'}),
+  Q('Why do so many trucks and cars use a V6 instead of an inline 6?',['It’s much shorter, so it fits more engine bays','It always makes more power','It has fewer cylinders','It doesn’t need a timing chain'],'Splitting six cylinders into two rows of three roughly halves the engine’s length.'),
+  Q('Ford’s 3.5L EcoBoost V6 has its banks set at what angle?',['60°','90°','45°','180°'],'60° is the natural angle for a V6: 720° ÷ 6 cylinders = 120° between firings, and a 60° V with split crankpins fires evenly.'),
+  Q('What makes a flat (boxer) engine naturally smooth?',['Opposite pistons move in and out together, so their shaking cancels','It has more cylinders','It spins slower','It uses a belt instead of a chain'],'Each pair of opposed pistons moves in mirror image, so their forces cancel out.')
+ ]},
+ {id:'w3l2',t:'Firing order',d:'Spreading out the power pulses',cards:[
+  I('One at a time','Cylinders fire in a planned sequence that spreads the power pulses evenly around the crank. A four-stroke V6 gets a power pulse every <b>720° ÷ 6 = 120°</b>. Ford’s 3.5L fires <b>1-4-2-5-3-6</b>, bouncing back and forth between banks.<br><br>Ford numbers <b>cylinders 1–3 on the passenger side (bank 1)</b> and <b>4–6 on the driver side (bank 2)</b>, with cylinder 1 at the front.',{k:'v6'}),
+  C('How many degrees of crank rotation between power pulses on an inline 4?',180,0,'°','720° ÷ 4 = 180°. Fewer cylinders means bigger gaps between pushes, which is why 4-cylinders feel buzzier.'),
+  C('And on a V8?',90,0,'°','720° ÷ 8 = 90°. Overlapping pulses are why V8s feel so smooth.'),
+  O('Put the 3.5L EcoBoost firing order together.',['1','4','2','5','3','6'],'1-4-2-5-3-6: every other firing switches banks.'),
+  Q('Why alternate between banks?',['To spread the load along the crank and balance the engine','So each bank can cool off','Because the cams can’t keep up','It doesn’t matter which bank fires'],'Alternating banks keeps neighboring crank journals from taking back-to-back hits and smooths the vibration.'),
+  Q('A scan tool shows P0304 on a Ford V6. Where is that cylinder?',['Driver side, front','Passenger side, front','Passenger side, rear','Driver side, rear'],'P0304 = misfire in cylinder 4. Ford’s bank 2 (driver side) holds 4–6, and 4 is the front one.')
+ ]},
+ {id:'w3l3',t:'Displacement',d:'Bore, stroke and where “3.5 liters” comes from',cards:[
+  I('Where “3.5 liters” comes from','<b>Displacement</b> is the total volume all the pistons sweep.<br><br><b>Per cylinder = π/4 × bore² × stroke</b><br><b>Engine = per cylinder × number of cylinders</b><br><br>The 3.5L EcoBoost has a 92.5 mm bore and an 86.6 mm stroke.'),
+  C('Using bore 9.25 cm and stroke 8.66 cm, what’s the displacement of one cylinder?',582,3,'cc','0.7854 × 9.25² × 8.66 ≈ 582 cc. (1 cubic centimeter = 1 cc.)'),
+  C('Six of those cylinders — what’s the total in liters?',3.49,.02,'L','582 × 6 = 3,492 cc ≈ 3.49 L, which is rounded to 3.5.'),
+  Q('With a 92.5 mm bore and an 86.6 mm stroke, the EcoBoost is…',['Oversquare (bore bigger than stroke)','Undersquare (stroke bigger than bore)','Perfectly square'],'Oversquare engines have room for bigger valves and a shorter stroke, so they rev happily. Long-stroke (undersquare) engines lean toward low-RPM torque.'),
+  Q('Two engines have the same displacement. One is turbocharged. Which can pack more air into each cylinder?',['The turbo engine','The non-turbo engine','They’re always equal'],'Displacement is the size of the cylinder, but boost raises the air’s density. That’s how a 3.5L V6 can out-pull a bigger non-turbo V8. You’ll see how in World 4.')
+ ]}
+]},
+{id:'w4',t:'Air and fuel',s:'Breathing, injection and boost.',L:[
+ {id:'w4l1',t:'How an engine breathes',d:'Sensors, fuel trims and the exhaust path',cards:[
+  I('The air path','Air goes through the filter, past the <b>MAF sensor</b> (mass airflow), through the <b>throttle body</b>, into the intake manifold, past the valve and into the cylinder. Exhaust leaves past <b>oxygen sensors</b> on both sides of the catalytic converter.',{k:'flow',steps:['Air filter','MAF sensor','Throttle body','Intake manifold','Intake valve','Cylinder','Exhaust valve','Upstream O2','Catalytic converter','Downstream O2','Muffler']}),
+  O('Put the air’s path in order, from outside to the cylinder.',['Air filter','MAF sensor','Throttle body','Intake manifold','Intake valve'],'The MAF has to come before the throttle so it measures every gram of air the engine will burn.'),
+  Q('What does the MAF sensor measure?',['The mass of air entering the engine','Fuel pressure','Exhaust oxygen','Boost pressure'],'The PCM uses that air mass to calculate how much fuel to inject for 14.7:1.'),
+  Q('What does the upstream O2 sensor tell the PCM?',['Whether the burn was rich or lean, so it can correct the fuel','How hot the engine is','How much air came in','Whether the converter works'],'It sniffs leftover oxygen in the exhaust: lots of oxygen = lean, very little = rich. The downstream sensor mostly checks the catalytic converter.'),
+  I('Fuel trims','When the O2 sensors say “lean,” the PCM adds fuel. That correction is the <b>fuel trim</b>. Short-term trim reacts instantly; long-term trim learns over time. <b>Positive trim = PCM adding fuel</b>, usually because extra air is getting in somewhere the MAF didn’t measure.'),
+  Q('Long-term fuel trim reads +18% at idle. What’s the PCM doing?',['Adding fuel because it sees a lean condition','Removing fuel because it sees a rich condition','Nothing — trims are normal around 18%','Retarding the spark'],'Big positive trims mean the PCM keeps finding extra oxygen. Classic cause: a vacuum leak letting in unmetered air. You’ll hunt one in the Diagnosis bay.')
+ ]},
+ {id:'w4l2',t:'Fuel injection',d:'Port injection vs direct injection',cards:[
+  I('Port injection','The injector sprays into the <b>intake port</b>, onto the back of the intake valve. Fuel pressure is low (roughly 40–60 psi), and the fuel spray keeps the valve washed clean.',cyl({inj:'port',ctrl:['play']})),
+  I('Direct injection','The injector sprays <b>straight into the cylinder</b> at very high pressure — over 2,000 psi on engines like the EcoBoost — from a pump driven by a camshaft. The fuel evaporating inside the cylinder cools the charge, which lets the engine run more compression or boost without knock.',cyl({inj:'direct',ctrl:['play']})),
+  T('Tap the fuel injector.','inj','In a direct-injected engine the injector tip sits right in the combustion chamber, facing thousands of degrees and huge pressure.',cyl({inj:'direct',theta:100})),
+  Q('How does direct-injection fuel pressure compare with port injection?',['Thousands of psi vs. about 40–60 psi','About the same','Lower, because it’s closer to the cylinder','DI doesn’t use pressure'],'DI has to spray into a cylinder that may already be compressed, so it needs a mechanical high-pressure pump.'),
+  Q('Why do direct-injected engines tend to build carbon on the intake valves?',['No fuel sprays across the valves to wash them','The injectors leak oil','DI runs too cold','The cams wear faster'],'Oily vapor from the crankcase vent bakes onto the valves, and with DI no fuel ever rinses it off.'),
+  Q('Why did Ford add port injectors alongside direct injectors on the second-generation 3.5L EcoBoost (2017 on)?',['To keep the intake valves clean while keeping DI’s knock resistance','To lower fuel pressure','To remove the high-pressure pump','To make it run on diesel'],'Dual injection gives the best of both: port spray cleans the valves at light load, while direct injection handles high load.')
+ ]},
+ {id:'w4l3',t:'Turbocharging',d:'Boost, lag, intercoolers and wastegates',cards:[
+  I('Free energy from exhaust','Hot exhaust spins a <b>turbine</b>. A shaft connects it to a <b>compressor</b> on the intake side, which packs extra air into the engine. More air means more fuel can burn, which means more power. Push the throttle up and watch the boost build — that delay is <b>turbo lag</b>.',{k:'turbo'}),
+  I('Intercooler and wastegate','Compressing air heats it, and hot air is less dense and more likely to knock. The <b>intercooler</b> cools it back down. The <b>wastegate</b> is a door that lets some exhaust bypass the turbine once boost hits its target, so the turbo can’t overspin. Floor it in the diagram and watch the wastegate open.',{k:'turbo'}),
+  Q('What spins a turbocharger?',['Exhaust gas flowing through the turbine','A belt from the crankshaft','An electric motor','The timing chain'],'A turbo recovers energy that would otherwise leave through the tailpipe. A supercharger, by contrast, is belt-driven by the crank.'),
+  Q('What does the intercooler do?',['Cools the compressed air so it’s denser and less likely to knock','Cools the turbo’s oil','Cools the exhaust','Warms the air on cold days'],'Cooler air packs more oxygen into the same space and lowers the chance of knock.'),
+  Q('What does the wastegate control?',['Maximum boost, by bypassing exhaust around the turbine','How much fuel is injected','Throttle opening','Oil flow to the turbo'],'Less exhaust through the turbine means less compressor speed, which caps boost.'),
+  Q('The 3.5L EcoBoost has two turbos. How are they arranged?',['One per bank, side by side (parallel)','One small and one big in series','Both on the driver side','One for intake, one for exhaust'],'Each bank’s exhaust feeds its own smaller turbo. Smaller turbos spool faster, which cuts lag.'),
+  C('At sea level the air is about 14.7 psi. With 12 psi of boost, what’s the pressure ratio?',1.82,.02,': 1','(14.7 + 12) ÷ 14.7 ≈ 1.82. That’s roughly 82% more air packed into each cylinder before heat losses — why boost makes power.')
+ ]}
+]},
+{id:'w5',t:'Keeping it alive',s:'Oil, cooling and ignition.',L:[
+ {id:'w5l1',t:'The oil system',d:'Pressure, flow and what starves first',cards:[
+  I('Lifeblood','The pump pulls oil from the pan, pushes it through the filter into the <b>main gallery</b>, and out to the bearings, cams, phasers, chain tensioner and turbo bearings. Gravity drains it back to the pan. Try the low-oil button.',{k:'oil'}),
+  O('Trace the oil’s path.',['Oil pan (sump)','Pickup tube','Oil pump','Oil filter','Main gallery','Bearings'],'The pickup tube has to stay submerged. If the level drops, it sucks air and pressure collapses.'),
+  Q('Which of these on a 3.5L EcoBoost depend on engine oil to work?',['Cam phasers, chain tensioner and turbo bearings','Only the crank bearings','The water pump','The spark plugs'],'That’s why oil quality and change intervals matter so much on this engine: three critical systems ride on it.'),
+  Q('The oil pressure light comes on while you’re driving. What should you do?',['Pull over and shut the engine off as soon as it’s safe','Keep driving to the next oil change','Rev the engine to raise pressure','Turn on the heater'],'Without pressure, bearings can be destroyed within minutes. Check the level before restarting.'),
+  Q('Why is oil pressure lower at warm idle than at highway speed?',['The pump is driven by the engine, so it moves less oil at low RPM','The oil gets thicker when hot','The filter closes at idle','The turbos use it all at idle'],'Low warm-idle pressure is normal. Pressure that’s low at all speeds is not.')
+ ]},
+ {id:'w5l2',t:'Cooling',d:'Thermostats, radiators and fans',cards:[
+  I('Holding the right temperature','The <b>water pump</b> circulates coolant through the block and heads. A <b>thermostat</b> stays closed while the engine is cold, so coolant loops through a bypass and warms up fast. Around operating temperature it opens and sends coolant to the <b>radiator</b>. Try the stuck thermostats.',{k:'cool'}),
+  Q('What does the thermostat do?',['Holds coolant in the engine until it reaches operating temperature','Pumps coolant','Cools the oil','Measures engine temperature for the gauge'],'It’s a wax-pellet valve: the wax melts and expands at its rated temperature and pushes the valve open.'),
+  Q('A thermostat stuck open usually causes…',['Slow warm-up, weak heater and a code like P0128','Overheating in traffic','Low oil pressure','A misfire'],'Coolant goes to the radiator before it’s warm, so the engine runs cold. Cold engines waste fuel and the heater blows lukewarm.'),
+  Q('A thermostat stuck closed usually causes…',['Overheating, because coolant can’t reach the radiator','A cold engine','Black smoke','A loud rattle at cold start'],'Heat has nowhere to go. Stop driving before the head gasket fails.'),
+  Q('An engine overheats sitting in traffic but cools down on the highway. What’s the likely culprit?',['The radiator fan isn’t running','The thermostat is stuck open','The timing chain','The MAF sensor'],'At highway speed, air rams through the radiator by itself. At a standstill only the fan moves air.'),
+  Q('Why use a 50/50 mix of coolant and water instead of plain water?',['It lowers the freezing point, raises the boiling point and fights corrosion','Plain water conducts heat too well','Coolant makes more power','It’s cheaper'],'Pure water can freeze and crack a block in winter, and it corrodes aluminum heads over time.')
+ ]},
+ {id:'w5l3',t:'Ignition and knock',d:'Spark timing, knock sensors and misfire tests',cards:[
+  I('Tuning the spark','Modern engines use <b>coil-on-plug</b> ignition: a coil sits right on each spark plug and the PCM fires each one. Slide the spark advance: too little and pressure peaks too late (weak); too much and the mixture <b>knocks</b>.',cyl({ctrl:['play','adv'],adv:14})),
+  Q('Why does the PCM add more spark advance at high RPM?',['The piston moves faster, so the burn has to start earlier','The fuel burns faster at high RPM','To cool the exhaust','To raise oil pressure'],'The burn takes roughly the same time, but there’s less time per revolution, so the spark has to come sooner.'),
+  Q('What does the knock sensor do?',['Listens for knock vibration so the PCM can pull spark timing back','Measures oxygen in the exhaust','Detects a loose timing chain','Counts crank teeth'],'It works like a microphone bolted to the block. When it hears knock, the PCM retards timing until the knock stops.'),
+  Q('Cylinder 3 is misfiring. You swap the coils on cylinders 3 and 5, and the code moves to P0305. What’s bad?',['The coil that came from cylinder 3','The spark plug in cylinder 3','The injector in cylinder 5','The PCM'],'The misfire followed the coil, so the coil is the problem. If it had stayed in cylinder 3, you’d check the plug, injector or compression next.'),
+  Q('Why do turbo engines often use colder (colder heat range) spark plugs?',['Boost raises combustion heat, and a hot plug tip can ignite the mixture early','They spark harder','They last forever','To help cold starts'],'A colder plug sheds heat faster, so its tip can’t become a glowing ignition source under boost.')
+ ]}
+]}
+];
+
+const BAY=[
+ {id:'d1',t:'The rattle and the code',d:'Needs: The timing chain',req:'w2l2',cards:[
+  RO('Case 1: The rattle and the code','3.5L twin-turbo V6, 140,000 miles','“It rattles for a couple of seconds when I start it cold, and the check engine light is on.”',['Code: P0016','Idle dips very low at stops','Oil changes have been irregular'],{k:'timing',stretch:12}),
+  Q('What’s the most likely cause?',['A stretched timing chain with worn guides or tensioners','A bad spark plug','A clogged air filter','Low coolant'],'Cold-start rattle (the tensioner isn’t pumped up yet) plus a crank/cam correlation code is the classic stretched-chain pattern. Irregular oil changes speed up chain and phaser wear.'),
+  Q('Which check best confirms it before tearing the engine down?',['Compare cam and crank position in scan-tool live data (cam timing deviation)','Replace the fuel filter','Swap two ignition coils','Check tire pressure'],'Most scan tools show actual vs. desired cam angle. A cam that sits late even when commanded to base timing points to the chain.'),
+  I('The fix','A proper repair replaces the chain, guides and tensioners, and often the cam phasers too, since they wear together. It’s urgent: on this interference engine, a chain that jumps teeth can bend valves. Fresh oil on schedule is the best prevention.')
+ ]},
+ {id:'d2',t:'Cold heater',d:'Needs: Cooling',req:'w5l2',cards:[
+  RO('Case 2: Cold heater','Any modern V6','“The heater blows lukewarm and the temperature gauge sits low on the highway.”',['Code: P0128 (coolant temperature below thermostat regulating temperature)','Fuel economy has dropped','No leaks found'],{k:'cool'}),
+  Q('What’s the most likely cause?',['A thermostat stuck open','A failing water pump','A clogged radiator','A bad radiator fan'],'The engine can’t hold heat because coolant flows to the radiator all the time. Highway airflow makes it worse.'),
+  Q('How would you confirm it?',['Watch coolant temperature warm up in live data — it climbs slowly and plateaus low','Check the oil level','Listen for a rattle','Swap the coils'],'A good thermostat lets the engine reach about 195°F in a few minutes and hold it there.')
+ ]},
+ {id:'d3',t:'Hot in traffic',d:'Needs: Cooling',req:'w5l2',cards:[
+  RO('Case 3: Hot in traffic','Any modern V6','“Fine on the highway, but the temperature climbs at red lights and the AC gets warm.”',['Coolant is full','Thermostat replaced last year','Temperature drops once moving again'],{k:'cool'}),
+  Q('What’s the most likely cause?',['The radiator cooling fan isn’t working','A thermostat stuck open','A stretched timing chain','A vacuum leak'],'With no airflow from driving, only the fan pulls air through the radiator and the AC condenser in front of it. Both symptoms point to the fan.'),
+  Q('Quickest check?',['Turn the AC on at idle — the fan should run','Pull a spark plug','Read fuel trims','Check boost pressure'],'Most systems run the fan whenever the AC is on. If it doesn’t spin, check its fuse, relay or module, then the motor.')
+ ]},
+ {id:'d4',t:'Misfire hunt',d:'Needs: Ignition and knock',req:'w5l3',cards:[
+  RO('Case 4: Misfire hunt','3.5L twin-turbo V6','“It shakes when I accelerate hard, and the check engine light flashes.”',['Code: P0303','Smooth at idle, misfires under boost'],{k:'v6'}),
+  Q('Where is cylinder 3 on this engine?',['Passenger side, rear','Driver side, front','Passenger side, front','Driver side, rear'],'Bank 1 (passenger side) holds 1–3, front to back, so 3 is at the rear.'),
+  Q('You swap the cylinder 3 coil with cylinder 1. The code changes to P0301. What do you replace?',['The coil that’s now on cylinder 1','The cylinder 3 spark plug','The cylinder 3 injector','The knock sensor'],'The misfire followed the coil. Misfiring only under boost is typical of a weak coil or a worn plug — high cylinder pressure makes the spark harder to jump.'),
+  I('Why a flashing light matters','A flashing check engine light means misfires bad enough to dump raw fuel into the catalytic converter, which can overheat and destroy it. Ease off and get it fixed soon.')
+ ]},
+ {id:'d5',t:'Lean on both banks',d:'Needs: How an engine breathes',req:'w4l1',cards:[
+  RO('Case 5: Lean on both banks','Any V6','“Rough idle, and I hear a hiss under the hood.”',['Codes: P0171 and P0174 (system too lean, bank 1 and bank 2)','Long-term fuel trim +20% at idle, near 0% at 2,500 RPM'],{k:'flow',steps:['Air filter','MAF sensor','Throttle body','Intake manifold','Intake valve']}),
+  Q('What’s the most likely cause?',['A vacuum leak after the MAF sensor','A clogged catalytic converter','A rich fuel injector','A bad knock sensor'],'Both banks lean together means the problem is shared — like the intake. Unmetered air sneaks in after the MAF.'),
+  Q('Why do the trims look almost normal at 2,500 RPM?',['The leak is a tiny share of the much bigger airflow at higher RPM','The PCM stops measuring above idle','The leak seals itself under boost','O2 sensors only work at idle'],'A fixed-size leak matters a lot when total airflow is small (idle) and barely at all when the engine is gulping air.'),
+  Q('Best way to find the leak?',['A smoke test of the intake','Replace the O2 sensors','Add fuel injector cleaner','Swap the coils'],'Smoke pumped into the intake streams out wherever the leak is: a cracked PCV hose, an intake gasket, a split coupler.')
+ ]},
+ {id:'d6',t:'Down on boost',d:'Needs: Turbocharging',req:'w4l3',cards:[
+  RO('Case 6: Down on boost','3.5L twin-turbo V6','“It feels slow, and there’s a whoosh when I step on it.”',['Code: P0299 (turbo underboost)','Boost tops out near 6 psi (expected 15+)','Fine when cruising lightly'],{k:'turbo'}),
+  Q('What’s the most likely cause?',['A boost leak, like a split intercooler pipe or coupler','A stuck thermostat','A stretched timing chain','A bad fuel cap'],'The turbos make pressure, but it’s escaping before the engine. The whoosh is boosted air rushing out of the leak.'),
+  Q('How would you confirm it?',['Pressurize the intake tract with a boost leak tester and listen','Read the oil level','Check spark plug gaps','Swap the coils'],'Capping the intake and filling it to roughly boost pressure makes even small leaks easy to hear or spot with soapy water.')
+ ]},
+ {id:'d7',t:'The cold stumble',d:'Needs: Fuel injection',req:'w4l2',cards:[
+  RO('Case 7: The cold stumble','Direct-injection-only V6, 110,000 miles','“It stumbles and shakes for the first minute on cold mornings.”',['Random misfire codes across several cylinders','Coils and plugs tested good','Smooths out once warm'],cyl({inj:'direct',ctrl:['play']})),
+  Q('What’s the most likely cause?',['Carbon buildup on the intake valves','A bad thermostat','A failed turbo','Low coolant'],'With no fuel washing the valves, carbon builds up and disrupts airflow — and soaks up fuel when cold. Misfires on several cylinders point to something they all share.'),
+  Q('How would you confirm it?',['Look at the intake valves with a borescope','Check boost pressure','Read the oil level','Replace the MAF'],'Through the intake ports, the valves will look crusted in black deposits. The usual fix is walnut-shell blasting.')
+ ]},
+ {id:'d8',t:'The flickering light',d:'Needs: The oil system',req:'w5l1',cards:[
+  RO('Case 8: The flickering light','3.5L twin-turbo V6','“The oil light flickers at hot idle, and I got a cam timing code.”',['Dipstick: two quarts low','Code: P0011 (intake cam timing over-advanced, bank 1)','Light goes out when revving'],{k:'oil'}),
+  Q('What’s the root cause to fix first?',['Low oil level starving the system','A bad cam sensor','A stuck thermostat','A boost leak'],'Two quarts low lets the pickup gulp air at hot idle, when pressure is already lowest. The phasers are first to misbehave, which explains the cam code.'),
+  Q('After topping up, what else should you check?',['Where the oil went: leaks, or burning it through the turbo seals or the PCV system','Tire pressure','Coolant color','Spark plug gap'],'Oil doesn’t just vanish. Find out whether it’s leaking out or being burned before it happens again.')
+ ]}
+];
+
+const PACKS=[{id:'engines',name:'Engine fundamentals',worlds:WORLDS,bay:BAY}];
+const ORDER=WORLDS.flatMap(w=>w.L);
+const ALL=[...ORDER,...BAY];
+const CARDS={};
+for(const l of ALL)l.cards.forEach((c,i)=>{c.id=l.id+'-'+i;c.les=l.id;if(c.t!=='info')CARDS[c.id]=c});
+const LES=Object.fromEntries(ALL.map(l=>[l.id,l]));
+
+/* ---------- player ---------- */
+const play=$('#play'),pb=$('#pbody'),pg=$('#pgo'),fb=$('#fb'),bar=$('#pbar');
+let P=null;
+const KIND={quiz:'Question',tap:'Find it',order:'Put in order',calc:'Work it out',build:'Build it'};
+function openSet(cards,meta){P={cards,i:0,meta,right:0,total:0,xp:0,graded:{}};play.hidden=false;document.body.style.overflow='hidden';render()}
+$('#px').onclick=()=>{play.hidden=true;document.body.style.overflow='';P=null;renderHome()};
+pg.onclick=()=>P&&P.go();
+function grade(c,ok){if(P.graded[P.i])return;P.graded[P.i]=1;P.total++;if(ok){P.right++;P.xp+=10}srs(c.id,ok)}
+function why(c,ok,lead){const w=pb.querySelector('.why');w.hidden=false;w.innerHTML=`<b>${lead||(ok?['Correct.','Nailed it.','Exactly right.','That’s it.'][Math.floor(Math.random()*4)]:'Not quite.')}</b> ${c.why||''}`}
+function next(){P.i++;if(P.i>=P.cards.length)end();else render()}
+function render(){
+  anims=[];P.done=0;
+  const c=P.cards[P.i];
+  bar.style.width=(P.i/P.cards.length*100)+'%';
+  fb.textContent='';pg.textContent='Continue';pg.disabled=false;P.go=next;
+  const vis=c.v||c.t==='build'?'<div class="vis"></div>':'';
+  pb.innerHTML=c.t==='info'?`<h2>${c.h}</h2>${vis}<div class="txt">${c.b}</div>`:`<div class="kind">${KIND[c.t]}</div><h2>${c.q}</h2>${vis}<div class="ans"></div><div class="why" hidden></div>`;
+  pb.scrollTop=0;
+  const V=pb.querySelector('.vis'),A=pb.querySelector('.ans');
+  if(c.t==='info'||c.t==='quiz'||c.t==='calc'||c.t==='order'){if(c.v)mountV(V,c.v)}
+  if(c.t==='quiz'){pg.disabled=true;
+    A.innerHTML=`<div class="opts">${shuffle(c.opts.map((_,i)=>i)).map(i=>`<button class="opt" data-i="${i}">${c.opts[i]}</button>`).join('')}</div>`;
+    A.onclick=e=>{const b=e.target.closest('.opt');if(!b||P.done)return;P.done=1;const ok=b.dataset.i==='0';b.classList.add(ok?'ok':'bad');if(!ok)A.querySelector('[data-i="0"]').classList.add('ok');grade(c,ok);why(c,ok);pg.disabled=false}}
+  if(c.t==='tap'){pg.disabled=true;let miss=0;
+    mountV(V,Object.assign({},c.v,{tap:true,onTap:(p,g)=>{if(P.done)return;
+      if(p===c.part){P.done=1;g.classList.remove('hl');g.classList.add('ok');fb.textContent='';grade(c,miss===0);why(c,miss===0,miss?'Found it.':null);pg.disabled=false}
+      else{miss++;g.classList.add('bad');setTimeout(()=>g.classList.remove('bad'),600);fb.textContent=`That’s the ${PARTS[p].toLowerCase()}. Try again.`;if(miss>=2)V.querySelector(`[data-p="${c.part}"]`).classList.add('hl')}}}))}
+  if(c.t==='order'){pg.disabled=true;let n=0,miss=0;
+    A.innerHTML=`<ol class="picked"></ol><div class="tray">${shuffle(c.items.map((t,i)=>i)).map(i=>`<button class="opt" data-i="${i}">${c.items[i]}</button>`).join('')}</div>`;
+    const ol=A.querySelector('.picked');
+    A.querySelector('.tray').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;
+      if(c.items[+b.dataset.i]===c.items[n]){ol.insertAdjacentHTML('beforeend',`<li>${c.items[n]}</li>`);b.remove();n++;fb.textContent='';
+        if(n===c.items.length){grade(c,miss===0);why(c,miss===0,miss?'Got there.':null);pg.disabled=false}}
+      else{miss++;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);fb.textContent='Not next — try another.'}}}
+  if(c.t==='calc'){
+    A.innerHTML=`<div class="calc"><input id="ci" type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer"><span>${c.unit||''}</span></div>`;
+    const ci=A.querySelector('#ci');pg.textContent='Check';
+    ci.onkeydown=e=>{if(e.key==='Enter')P.go()};
+    P.go=()=>{const x=parseFloat(ci.value.replace(/,/g,''));if(isNaN(x)){fb.textContent='Enter a number first.';return}
+      const ok=Math.abs(x-c.ans)<=c.tol+1e-9;grade(c,ok);ci.disabled=true;ci.classList.add(ok?'ok':'bad');fb.textContent='';
+      why(c,ok,ok?'Correct.':`Not quite — it’s ${c.ans}${c.unit&&c.unit[0]!==':'?' '+c.unit:c.unit||''}.`);pg.textContent='Continue';P.go=next}}
+  if(c.t==='build'){pg.disabled=true;const all=c.stages.flat();let st=0,miss=0;const placed=new Set();
+    const api=mountV(V,{k:'cyl',build:true,hide:all,theta:100});
+    A.innerHTML=`<div class="tray">${shuffle(all).map(p=>`<button class="opt" data-p="${p}">${PARTS[p]}</button>`).join('')}</div>`;
+    A.querySelector('.tray').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const p=b.dataset.p;
+      if(c.stages[st].includes(p)){const g=api.g(p);g.style.display='';g.classList.add('pop');b.remove();placed.add(p);fb.textContent='';
+        if(c.stages[st].every(x=>placed.has(x)))st++;
+        if(st===c.stages.length){api.play();grade(c,miss===0);why(c,miss===0,'It runs!');pg.disabled=false}}
+      else{miss++;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);fb.textContent='Not yet — what has to be in place first?'}}}
+}
+function end(){
+  anims=[];bar.style.width='100%';fb.textContent='';
+  const m=P.meta,pct=P.total?P.right/P.total:1;
+  if(m.les){
+    const s=pct>=.9?3:pct>=.7?2:1,first=!S.done[m.les.id];
+    S.done[m.les.id]=Math.max(S.done[m.les.id]||0,s);
+    const gain=first?100+P.right*10:P.right*5;S.cash+=gain;S.xp+=P.xp;
+    const today=dayStr(new Date()),yest=dayStr(new Date(Date.now()-864e5));
+    if(S.last!==today){S.streak=S.last===yest?S.streak+1:1;S.last=today}
+    save();
+    const un=first?JOBS.filter(j=>j.cert===m.les.id).map(j=>j.name):[];
+    const i=ALL.indexOf(m.les),nx=ALL.slice(i+1).find(l=>unlocked(l)&&!S.done[l.id]);
+    pb.innerHTML=`<div class="endc"><div class="stars">${stars(s)}</div><h2>${m.les.t} — done</h2><p>${P.right} of ${P.total} right on the first try · +${money(gain)} for the garage</p>${un.length?`<p class="txt"><b>Certified!</b> New customers can now bring in: ${un.join(', ')}.</p>`:''}</div>`;
+    pg.textContent='Back to the garage';P.go=()=>{tab='garage';$('#px').click()};
+    if(nx){pb.querySelector('.endc').insertAdjacentHTML('beforeend',`<button class="btn ghost" id="nxl">Next lesson: ${nx.t}</button>`);pb.querySelector('#nxl').onclick=()=>openSet(nx.cards,{les:nx})}
+  }else{
+    const gain=P.right*5;S.cash+=gain;S.xp+=P.xp;save();
+    pb.innerHTML=`<div class="endc"><div class="stars">${stars(pct>=.9?3:pct>=.7?2:1)}</div><h2>${m.rev} done</h2><p>${P.right} of ${P.total} right · +${money(gain)}. Misses come back next review.</p></div>`;
+    pg.textContent='Back to the garage';P.go=()=>{tab='garage';$('#px').click()};
+  }
+}
+/* ---------- state ---------- */
+const KEY='engine-builder-v1';
+const FRESH=()=>({done:{},xp:0,srs:{},streak:0,last:'',cash:500,rep:3,up:{},lot:[],bays:[],nextArr:0,t:0,jobs:0,name:'',seq:0});
+let S=FRESH();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const dayStr=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const unlocked=l=>{if(l.req)return !!S.done[l.req];const i=ORDER.indexOf(l);return i===0||!!S.done[ORDER[i-1].id]};
+const due=()=>Object.keys(S.srs).filter(id=>CARDS[id]&&S.srs[id].d<=Date.now());
+function srs(id,ok){const r=S.srs[id]||{b:1,d:0};r.b=ok?Math.min(5,r.b+1):1;r.d=Date.now()+[0,0,1,3,7,16][r.b]*864e5;S.srs[id]=r;save()}
+function lnum(l){for(let w=0;w<WORLDS.length;w++){const i=WORLDS[w].L.indexOf(l);if(i>=0)return `${w+1}.${i+1}`}return 'Case'}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const money=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString();
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
+
+/* ---------- garage game data ---------- */
+const VEH=[{n:'2011 F-150 3.5L EcoBoost',tb:1,di:1,c:'#b8322a'},{n:'2016 Explorer 3.5L EcoBoost',tb:1,di:1,c:'#30343a'},{n:'2019 Ranger 2.3L EcoBoost',tb:1,di:1,c:'#d98b2b'},{n:'2017 Escape 1.5L EcoBoost',tb:1,di:1,c:'#5b86b5'},{n:'2018 Fusion 2.0L EcoBoost',tb:1,di:1,c:'#8c8f94'},{n:'2014 Silverado 5.3L',di:1,c:'#e4e4e4'},{n:'2013 Mustang 3.7L',c:'#2f5d8a'},{n:'2012 Camry 2.5L',c:'#a8a29a'},{n:'2010 Accord 2.4L',c:'#6b2a2a'},{n:'2015 F-250 6.2L',c:'#f2f2f2'}];
+const NAMES=['Dana','Marcus','Kayla','Luis','Brenda','Tyler','Gloria','Hank','Priya','Earl','Jasmine','Wade','Rosa','Cody','Tamika','Dale'];
+const COOL=['Let the engine cool completely','Drain coolant below the thermostat','Remove the thermostat housing','Install the new thermostat and gasket','Refill and bleed the air out','Run to temperature and check for leaks'];
+const JOBS=[
+ {id:'oil',name:'Oil change',parts:30,labor:45,time:25,say:'It’s due for an oil change — the reminder light came on.',clues:['Oil life monitor at 0%','Last service 7,500 miles ago'],tests:[{n:'Check the dipstick',r:'Oil is dark and right at the low mark.'}],a:'Oil and filter change',d:['New timing chain','New thermostat','New spark plugs'],why:'Routine maintenance — and on engines with oil-fed cam phasers, chain tensioners and turbos, fresh oil on schedule is the cheapest insurance there is.',steps:['Warm the engine and lift the vehicle','Drain the old oil','Replace the oil filter','Reinstall the drain plug with a new washer','Refill with the specified oil','Run it, then check the level and look for leaks']},
+ {id:'filter',name:'Air filter',parts:20,labor:20,time:15,say:'Feels a little sluggish, and nobody’s touched it in a while.',clues:['Air filter last changed 40,000 miles ago','No warning lights'],tests:[{n:'Pull the air filter',r:'Filter is gray and packed with dirt.'},{n:'Look at the throttle body',r:'Light film, nothing unusual.'}],a:'Replace the engine air filter',d:['Replace the MAF sensor','Replace a turbo','Replace the throttle body'],why:'A clogged filter restricts airflow. The MAF still measures what gets through, so the mixture stays right — the engine just can’t breathe as hard.',steps:['Open the airbox clips','Remove the old filter','Wipe debris out of the airbox','Seat the new filter','Close and latch the airbox']},
+ {id:'tsopen',name:'Cold heater',cert:'w5l2',parts:45,labor:110,time:40,say:'The heater blows lukewarm and the temperature gauge sits low.',clues:['Gauge reads low on the highway','Fuel mileage has dropped'],tests:[{n:'Scan for codes',tool:'scan',r:'P0128 — coolant below thermostat regulating temperature'},{n:'Watch warm-up in live data',tool:'scan',r:'Coolant climbs slowly and levels off at 158°F.'},{n:'Check coolant level',r:'Full.'}],a:'Thermostat stuck open',d:['Thermostat stuck closed','Radiator fan failed','Water pump failed'],why:'Coolant reaches the radiator before the engine is warm, so it never gets up to about 195°F. Highway airflow makes it worse.',steps:COOL},
+ {id:'tsclosed',name:'Overheating',cert:'w5l2',parts:45,labor:130,time:40,say:'The gauge shot up to hot and I had to pull over.',clues:['Coolant was full when cold','Heater blows hot'],tests:[{n:'Feel the upper radiator hose (engine hot)',r:'Cool to the touch, even though the engine is hot.'},{n:'Check the radiator fan',r:'Fan is running.'},{n:'Look for leaks',r:'None found.'}],a:'Thermostat stuck closed',d:['Thermostat stuck open','Radiator fan failed','Low engine oil'],why:'A cool upper hose on a hot engine means coolant isn’t flowing to the radiator. A running fan and no leaks rule out the other usual suspects.',steps:COOL},
+ {id:'fan',name:'Hot in traffic',cert:'w5l2',parts:180,labor:90,time:35,say:'It runs hot sitting in traffic but it’s fine on the highway. The AC gets warm at red lights.',clues:['Coolant full','Thermostat replaced last year'],tests:[{n:'Turn the AC on at idle',r:'The radiator fan never starts.'},{n:'Check the fan fuse',r:'Fuse is good.'},{n:'Jump power to the fan motor',r:'Still doesn’t spin — the motor is dead.'}],a:'Radiator fan motor failed',d:['Thermostat stuck open','Water pump failed','Clogged air filter'],why:'At highway speed air rams through the radiator on its own; at a stop only the fan moves air. A good fuse and a motor that won’t spin on direct power pins it on the motor.',steps:['Disconnect the battery','Unplug the fan connector','Unbolt and lift out the fan shroud','Install the new fan assembly','Reconnect and test with the AC on']},
+ {id:'coil',name:'Misfire',cert:'w5l3',parts:70,labor:60,time:25,say:'It shakes when I accelerate hard and the engine light flashes.',clues:['Smooth at idle'],tests:[{n:'Scan for codes',tool:'scan',r:'P0303 — cylinder 3 misfire'},{n:'Swap coils 3 and 1, then road test',r:'The code changes to P0301.'},{n:'Pull the cylinder 3 plug',r:'Looks fine, gapped to spec.'}],a:'Ignition coil (the one that came from cylinder 3)',d:['Spark plug in cylinder 3','Fuel injector in cylinder 3','Timing chain'],why:'The misfire followed the coil, so the coil is bad. If it had stayed on cylinder 3, you’d look at the plug, injector or compression next.',steps:['Let the engine cool','Unplug the coil connector','Pull the coil off the plug','Install the new coil and torque the bolt','Clear codes and road test']},
+ {id:'plugs',name:'Stumble under load',cert:'w5l3',tb:1,parts:90,labor:180,time:50,say:'It stumbles when I get on it, especially towing.',clues:['105,000 miles on the original plugs'],tests:[{n:'Scan for codes',tool:'scan',r:'P0300 — random misfire, several cylinders'},{n:'Swap a coil and road test',r:'The misfire doesn’t follow the coil.'},{n:'Pull a spark plug',r:'The gap has worn wide and the electrode is rounded off.'}],a:'Worn spark plugs',d:['One bad ignition coil','Thermostat stuck open','Vacuum leak'],why:'Several cylinders misfiring and a misfire that doesn’t follow a coil point to something every cylinder shares. Worn, wide plugs need more voltage, and boost pressure makes the spark even harder to jump.',steps:['Let the engine cool','Remove the coils','Blow debris out of the plug wells','Remove the old plugs','Gap and torque the new plugs','Reinstall the coils and test']},
+ {id:'vac',name:'Lean codes',cert:'w4l1',parts:25,labor:90,time:30,say:'It idles rough and I hear a hiss under the hood.',clues:['Check engine light on'],tests:[{n:'Scan for codes',tool:'scan',r:'P0171 and P0174 — both banks lean'},{n:'Check fuel trims in live data',tool:'scan',r:'Long-term trim +20% at idle, about +2% at 2,500 RPM.'},{n:'Smoke test the intake',tool:'smoke',r:'Smoke pours out of a cracked PCV hose.'}],a:'Vacuum leak after the MAF',d:['Dirty MAF sensor','Bad bank 1 O2 sensor','Clogged catalytic converter'],why:'Both banks lean with trims high only at idle: a fixed leak is a big share of the small idle airflow and a tiny share at higher RPM.',steps:['Find the leak with smoke','Remove the cracked hose','Install the new hose and clamps','Smoke test again to confirm','Clear codes and let trims relearn']},
+ {id:'maf',name:'Hesitation',cert:'w4l1',parts:15,labor:50,time:20,say:'It hesitates when I accelerate and my mileage dropped.',clues:['Check engine light on'],tests:[{n:'Scan for codes',tool:'scan',r:'P0171 and P0174 — both banks lean'},{n:'Check fuel trims in live data',tool:'scan',r:'About +15% at idle AND +15% at 2,500 RPM.'},{n:'Smoke test the intake',tool:'smoke',r:'No leaks found.'}],a:'Dirty MAF sensor reading low',d:['Vacuum leak after the MAF','Bad ignition coil','Thermostat stuck open'],why:'Trims high at every RPM means the MAF under-reports air across the board. A vacuum leak shows mostly at idle — and the smoke test found nothing.',steps:['Unplug the MAF sensor','Remove the sensor','Spray it with MAF cleaner only — never touch the wires','Let it dry completely','Reinstall and reset fuel trims']},
+ {id:'boost',name:'Down on power',cert:'w4l3',tb:1,parts:60,labor:80,time:30,say:'It feels slow and there’s a whoosh when I step on it.',clues:['Fine when cruising lightly'],tests:[{n:'Scan for codes',tool:'scan',r:'P0299 — turbo underboost'},{n:'Watch boost in live data',tool:'scan',r:'Tops out near 6 psi; should be 15 or more.'},{n:'Pressure-test the intake tract',tool:'boostkit',r:'Air hisses from a split intercooler coupler.'}],a:'Boost leak in the intercooler piping',d:['Failed turbocharger','Thermostat stuck closed','Worn spark plugs'],why:'The turbos are making pressure, but it escapes before the engine. A dead turbo usually brings smoke, shaft play or a siren whine — not a whoosh.',steps:['Find the leak under pressure','Remove the split coupler','Clean the pipe ends','Install the new coupler and clamps','Pressure test again and road test']},
+ {id:'carbon',name:'Cold stumble',cert:'w4l2',di:1,parts:40,labor:320,time:60,say:'It stumbles and shakes for the first minute on cold mornings.',clues:['110,000 miles','Smooths out once warm'],tests:[{n:'Scan for codes',tool:'scan',r:'P0300 — random misfire'},{n:'Swap coils and road test',r:'The misfire doesn’t follow any coil.'},{n:'Borescope the intake valves',tool:'scope',r:'The valves are crusted in black carbon.'}],a:'Carbon buildup on the intake valves',d:['A bad ignition coil','Thermostat stuck open','Boost leak'],why:'Direct injection never washes the intake valves, so oily vapor bakes on. Misfires across cylinders that don’t follow a coil point to something they share.',steps:['Remove the intake manifold','Turn the engine so each cylinder’s valves are closed','Walnut-blast the carbon off','Vacuum out all the media','Reinstall the manifold with new gaskets']},
+ {id:'vct',name:'Rough idle',cert:'w2l3',parts:70,labor:110,time:35,say:'It idles rough and the engine light is on.',clues:['No rattle on cold start'],tests:[{n:'Scan for codes',tool:'scan',r:'P0012 — intake cam timing over-retarded, bank 1'},{n:'Check oil level and condition',r:'Full and clean.'},{n:'Command the VCT solenoid with the scan tool',tool:'scan',r:'Cam angle doesn’t change at all.'}],a:'Stuck VCT solenoid',d:['Stretched timing chain','Low engine oil','Bad spark plug'],why:'The oil is fine and the cam won’t respond when the solenoid is commanded, so the valve steering oil to the phaser is stuck. A stretched chain gives a steady offset, but the phaser still responds.',steps:['Disconnect the battery','Unplug the solenoid connector','Unbolt and remove the solenoid','Install the new solenoid with a fresh O-ring','Clear codes and verify the cam responds']},
+ {id:'chain',name:'Cold-start rattle',cert:'w2l2',tb:1,parts:650,labor:1400,time:120,say:'It rattles for a few seconds on cold starts and the engine light is on.',clues:['140,000 miles','Idle dips low at stops'],tests:[{n:'Scan for codes',tool:'scan',r:'P0016 — crank/cam position correlation'},{n:'Check cam timing in live data',tool:'scan',r:'The cams sit several degrees late at base timing; the phasers still respond.'},{n:'Ask about oil changes',r:'They’ve been irregular.'}],a:'Stretched timing chain',d:['Stuck VCT solenoid','Bad crankshaft sensor','Low coolant'],why:'Cold-start rattle while the tensioner pumps up, plus a correlation code with the phasers still working, is the classic stretched-chain pattern. Skipped oil changes speed up the wear.',steps:['Drain fluids and remove the front cover','Lock the cams and crank at the timing marks','Remove the tensioners, guides and old chains','Install new chains, guides and tensioners with the marks aligned','Turn the engine by hand twice and recheck the marks','Reassemble, refill and verify no codes']}
+];
+const JOB=Object.fromEntries(JOBS.map(j=>[j.id,j]));
+const UP=[
+ {id:'scan',n:'Scan tool',c:350,d:'Reads codes and live data. Most diagnostic tests need one.'},
+ {id:'boostkit',n:'Boost leak tester',c:250,d:'Pressure-tests turbo plumbing.'},
+ {id:'scope',n:'Borescope',c:300,d:'A camera on a cable for seeing inside the intake and cylinders.'},
+ {id:'smoke',n:'Smoke machine',c:500,d:'Fills the intake with smoke so vacuum leaks show themselves.'},
+ {id:'sign',n:'Lit sign out front',c:600,d:'Customers show up faster, and the lot holds two more cars.'},
+ {id:'lift',n:'Two-post lift',c:900,d:'Every job finishes 30% faster.'},
+ {id:'tech1',n:'Hire a lube tech',c:1200,d:'Handles oil changes and air filters on their own, even while you’re away.'},
+ {id:'bay2',n:'Second bay',c:1500,d:'Work on two cars at once.'},
+ {id:'bay3',n:'Third bay',c:4000,req:'bay2',d:'Work on three cars at once.'},
+ {id:'tech2',n:'Hire a master tech',c:6000,req:'tech1',d:'Takes any job you’re certified for, unattended, at 60% of the profit.'}
+];
+const UPN=Object.fromEntries(UP.map(u=>[u.id,u.n]));
+const bayCount=()=>1+(S.up.bay2?1:0)+(S.up.bay3?1:0);
+const lotMax=()=>4+(S.up.sign?2:0);
+const arrEvery=()=>(S.up.sign?18:28)*1000/(.7+S.rep*.1);
+const speed=()=>S.up.lift?.7:1;
+const pool=()=>JOBS.filter(j=>!j.cert||S.done[j.cert]);
+const shortV=v=>v.n.split(' ').slice(0,2).join(' ');
+function spawn(at){const P0=pool(),j=P0[Math.floor(Math.random()*P0.length)],vs=VEH.filter(v=>(!j.tb||v.tb)&&(!j.di||v.di)),v=vs[Math.floor(Math.random()*vs.length)];
+  S.lot.push({id:++S.seq,j:j.id,v:VEH.indexOf(v),nm:NAMES[Math.floor(Math.random()*NAMES.length)],st:'new'})}
+function tick(now,log){
+  while(S.bays.length<bayCount())S.bays.push(null);
+  if(!S.nextArr)S.nextArr=now+3000;
+  let guard=0;while(now>=S.nextArr&&guard++<2000){if(S.lot.length<lotMax())spawn(S.nextArr);S.nextArr+=arrEvery()}
+  S.bays.forEach((b,i)=>{if(b&&b.auto&&now>=b.start+b.dur){S.cash+=b.pay;S.jobs++;if(log){log.e+=b.pay;log.n++}S.bays[i]=null}});
+  if(S.up.tech1||S.up.tech2)S.bays.forEach((b,i)=>{if(b)return;
+    const k=S.lot.findIndex(c=>c.st==='new'&&(!JOB[c.j].cert||S.up.tech2));if(k<0)return;
+    const c=S.lot.splice(k,1)[0],j=JOB[c.j],rate=j.cert?.6:.8;
+    S.bays[i]={car:c,start:now,dur:j.time*1000*speed()*1.2,pay:Math.round((j.labor+j.parts*.3)*rate),auto:true}});
+}
+function sendToBay(c){const i=S.bays.findIndex(b=>!b);if(i<0)return false;const j=JOB[c.j];
+  const tip=c.q==='perfect'?Math.round(j.labor*.15*S.rep/3):0;
+  S.lot=S.lot.filter(x=>x.id!==c.id);
+  S.bays[i]={car:c,start:Date.now(),dur:j.time*1000*speed(),pay:j.labor+Math.round(j.parts*1.3)+tip,tip,auto:false};save();return true}
+function collect(i){const b=S.bays[i];if(!b||b.auto||Date.now()<b.start+b.dur)return;S.cash+=b.pay;S.jobs++;S.bays[i]=null;save();toast(`${b.car.nm} paid ${money(b.pay)}${b.tip?` (incl. ${money(b.tip)} tip)`:''}`);renderHome()}
+const rep=d=>{S.rep=Math.max(0,Math.min(5,S.rep+d))};
+
+/* ---------- garage scene ---------- */
+const truck=(x,y,c,s)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><path d="M2,22 V14 H10 L16,5 H36 L39,14 H70 V22 Z" fill="${c}" stroke="#cfe3f7" stroke-width="1.2"/><path d="M18,7.5 H34 L36,13 H13 Z" fill="#0a2340" opacity=".75"/><circle cx="16" cy="23" r="5.5" fill="#111" stroke="#cfe3f7"/><circle cx="57" cy="23" r="5.5" fill="#111" stroke="#cfe3f7"/></g>`;
+function scene(){
+  const now=Date.now(),nb=bayCount();
+  let h=`<svg viewBox="0 0 360 236" class="scene" role="img" aria-label="Your garage: service bays and the customer lot">
+<rect x="4" y="34" width="352" height="122" rx="4" fill="#133c66" stroke="#cfe3f7" stroke-width="1.5"/><path d="M4,34 L180,14 L356,34" fill="#0d3157" stroke="#cfe3f7" stroke-width="1.5"/>
+<rect x="104" y="2" width="152" height="24" rx="4" fill="#ff6b3d"/><text x="180" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#1d0b03" style="fill:#1d0b03">${esc((S.name||'Engine Builder Garage').slice(0,26))}</text>`;
+  for(let i=0;i<3;i++){const x=14+i*114,b=S.bays[i];
+    if(i>=nb){h+=`<rect x="${x}" y="46" width="104" height="100" rx="3" fill="none" stroke="#a9c4df" stroke-dasharray="5 4"/><text x="${x+52}" y="100" text-anchor="middle" font-size="11" style="fill:#a9c4df">Bay for sale</text>`;continue}
+    h+=`<g class="${b?'tapme':''}" data-bay="${i}"><rect x="${x}" y="46" width="104" height="100" rx="3" fill="#0a2340" stroke="#cfe3f7"/>`;
+    if(S.up.lift)h+=`<rect x="${x+6}" y="56" width="5" height="64" fill="#a9c4df"/><rect x="${x+93}" y="56" width="5" height="64" fill="#a9c4df"/>`;
+    h+=`<text x="${x+6}" y="58" font-size="10" style="fill:#a9c4df">Bay ${i+1}</text>`;
+    if(b){const p=Math.min(1,(now-b.start)/b.dur),done=p>=1;
+      h+=truck(x+16,done?84:76,VEH[b.car.v].c)+`<rect x="${x+10}" y="118" width="84" height="7" rx="3" fill="#1b4775"/><rect x="${x+10}" y="118" width="${84*p}" height="7" rx="3" fill="${done?'#7ee0b0':'#ffd23f'}"/>`+
+        `<text x="${x+52}" y="139" text-anchor="middle" font-size="11" font-weight="700" style="fill:${done&&!b.auto?'#7ee0b0':'#f1f7fd'}">${done?(b.auto?'Wrapping up':'Tap to collect '+money(b.pay)):(b.auto?'Crew: ':'')+Math.ceil((b.start+b.dur-now)/1000)+'s left'}</text>`}
+    else h+=`<text x="${x+52}" y="100" text-anchor="middle" font-size="11" style="fill:#a9c4df">Empty</text>`;
+    h+='</g>'}
+  h+=`<line x1="0" y1="168" x2="360" y2="168" stroke="#a9c4df" stroke-dasharray="2 5"/><text x="6" y="182" font-size="10" style="fill:#a9c4df">Customer lot ${S.lot.length}/${lotMax()}</text>`;
+  for(let i=0;i<lotMax();i++){const x=6+i*59,c=S.lot[i];
+    if(c){h+=`<g class="tapme" data-car="${c.id}">${truck(x,196,VEH[c.v].c,.75)}<circle cx="${x+48}" cy="192" r="9" fill="${c.st==='new'?'#ff6b3d':'#7ee0b0'}"/><text x="${x+48}" y="196" text-anchor="middle" font-size="11" font-weight="700" style="fill:#1d0b03">${c.st==='new'?'!':c.st==='diag'?'…':'✓'}</text></g>`}
+    else h+=`<rect x="${x+2}" y="192" width="52" height="26" rx="3" fill="none" stroke="#a9c4df" stroke-opacity=".35" stroke-dasharray="3 3"/>`}
+  return h+'</svg>';
+}
+
+/* ---------- home ---------- */
+let tab='garage';
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function chips(){
+  $('#cash').textContent=money(S.cash);$('#rep').textContent=`★ ${S.rep.toFixed(1)}`;
+  const today=dayStr(new Date()),yest=dayStr(new Date(Date.now()-864e5)),st=(S.last===today||S.last===yest)?S.streak:0;
+  $('#stk').textContent=st?`${st}-day study streak`:'No study streak yet';
+  $('#gname').textContent=S.name||'Engine Builder Garage';
+}
+function renderHome(){
+  anims=[];chips();
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  const v=$('#view'),now=Date.now();
+  const row=l=>{const ok=unlocked(l),s=S.done[l.id],un=JOBS.filter(j=>j.cert===l.id).map(j=>j.name);
+    return `<button class="les${s?' done':''}" data-go="${l.id}" ${ok?'':'disabled'}><span class="n">${lnum(l)}</span><span class="tt"><b>${l.t}</b><small>${ok?l.d:'Locked — '+(l.req?'finish “'+LES[l.req].t+'” first':'finish the lesson before it')}${un.length?` · ${s?'Certified':'Unlocks jobs'}: ${un.join(', ')}`:''}</small></span><span class="st">${s?stars(s):ok?'':'🔒'}</span></button>`};
+  if(tab==='garage'){
+    const nx=ORDER.find(l=>!S.done[l.id]),nd=due().length;
+    const lot=S.lot.map(c=>{const j=JOB[c.j];return `<button class="item" data-car="${c.id}"><span class="tt"><b>${esc(c.nm)} · ${shortV(VEH[c.v])}</b><small>${c.st==='new'?'“'+j.say+'”':c.st==='diag'?'Diagnosed: '+j.a+' — repair plan next':'Ready for a bay · '+j.a}</small></span><span class="tag ${c.st==='new'?'':c.st==='diag'?'y':'g'}">${c.st==='new'?'Diagnose':c.st==='diag'?'Plan repair':'Send to bay'}</span></button>`}).join('')||'<div class="empty">No one waiting yet — a customer will pull in soon.</div>';
+    const bays=S.bays.slice(0,bayCount()).map((b,i)=>{if(!b)return `<div class="item"><span class="tt"><b>Bay ${i+1}</b><small>Empty</small></span><span class="tag n">Free</span></div>`;
+      const done=now>=b.start+b.dur;return `<button class="item" data-bay="${i}" ${done&&!b.auto?'':'disabled'}><span class="tt"><b>Bay ${i+1} · ${esc(b.car.nm)}’s ${shortV(VEH[b.car.v])}</b><small>${JOB[b.car.j].name}${b.auto?' · your crew':''}</small></span><span class="tag ${done?'g':'n'}">${done?(b.auto?'Finishing':'Collect '+money(b.pay)):Math.ceil((b.start+b.dur-now)/1000)+'s'}</span></button>`}).join('');
+    v.innerHTML=scene()+`<div class="cols"><div><h3>Waiting customers</h3>${lot}</div><div><h3>Bays</h3>${bays}
+      <div class="panel" style="margin-top:12px"><h3>Get certified</h3><p>${nx?`Next lesson: <b>${lnum(nx)} ${nx.t}</b>. Each certification unlocks new kinds of jobs that pay more.`:'You’ve finished every lesson. Every job type is unlocked.'}</p><div class="row">${nx?`<button class="btn" data-go="${nx.id}">Go to class</button>`:''}${nd?`<button class="btn ghost" data-rev>Review ${nd} (+$5 each)</button>`:''}</div></div></div></div>`;
+  }
+  else if(tab==='school')v.innerHTML=WORLDS.map((w,i)=>`<div class="world"><h3><span>World ${i+1}</span> · ${w.t}</h3><p>${w.s}</p><div class="lessons">${w.L.map(row).join('')}</div></div>`).join('')+`<div class="world"><h3>Case studies</h3><p>Walk-throughs of classic real-world failures. Each opens after the lesson it builds on.</p><div class="lessons">${BAY.map(row).join('')}</div></div>`;
+  else if(tab==='shop')v.innerHTML=`<div class="world"><h3>Shop upgrades</h3><p>You have ${money(S.cash)} and have finished ${S.jobs} jobs.</p><div class="ups">${UP.map(u=>{const own=S.up[u.id],lock=u.req&&!S.up[u.req];
+      return `<div class="up"><b>${u.n}</b><p>${u.d}</p><button class="btn${own?' ghost':''}" data-buy="${u.id}" ${own||lock||S.cash<u.c?'disabled':''}>${own?'Owned':lock?'Needs '+UPN[u.req]:'Buy · '+money(u.c)}</button></div>`}).join('')}</div></div>
+    <div class="panel"><h3>Garage name</h3><p>Shown on the sign over your bays.</p><input class="nm" id="gn" maxlength="26" value="${esc(S.name||'')}" placeholder="Engine Builder Garage"></div>
+    <div class="panel"><h3>Vehicles</h3><p>Ask Claude to load a specific vehicle, like a 2011 F-150, to add its engine, drivetrain and systems to Tech school and its common failures to your customer list.</p></div>
+    <div class="panel"><h3>Start over</h3><p>Clears your garage, money, certifications and review deck on this device.</p><button class="btn ghost" id="reset">Reset everything</button></div>`;
+  else{const nd=due().length,nl=Object.keys(S.srs).length,dn=Object.keys(S.done).length;
+    v.innerHTML=`<div class="panel"><h3>Due for review</h3><div class="big">${nd}</div><p>Questions you miss come back right away. Ones you get right come back after 1, 3, 7 and then 16 days. Each correct answer pays $5.</p><button class="btn" data-rev ${nd?'':'disabled'}>${nd?'Start review':'Nothing due right now'}</button></div>
+    <div class="panel"><h3>Mixed practice</h3><p>Ten random questions from lessons you’ve finished. ${nl} questions in your deck so far.</p><button class="btn ghost" data-mix ${dn?'':'disabled'}>${dn?'Practice 10':'Finish a lesson first'}</button></div>`}
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderHome()}};
+document.addEventListener('input',e=>{if(e.target.id==='gn'){S.name=e.target.value.trim();save();chips()}});
+document.addEventListener('click',e=>{
+  if(!play.hidden&&!e.target.closest('#play'))return;
+  const g=e.target.closest('[data-go]');if(g&&!g.disabled){const l=LES[g.dataset.go];openSet(l.cards,{les:l});return}
+  if(e.target.closest('[data-rev]')){const ids=shuffle(due()).slice(0,15);if(ids.length)openSet(ids.map(i=>CARDS[i]),{rev:'Review'});return}
+  if(e.target.closest('[data-mix]')){const p0=Object.values(CARDS).filter(c=>S.done[c.les]);openSet(shuffle(p0).slice(0,10),{rev:'Practice'});return}
+  const cb=e.target.closest('[data-car]');if(cb&&play.hidden){const c=S.lot.find(x=>x.id===+cb.dataset.car);if(c)openJob(c);return}
+  const bb=e.target.closest('[data-bay]');if(bb&&play.hidden){collect(+bb.dataset.bay);return}
+  const by=e.target.closest('[data-buy]');if(by){const u=UP.find(x=>x.id===by.dataset.buy);if(u&&!S.up[u.id]&&S.cash>=u.c){S.cash-=u.c;S.up[u.id]=1;tick(Date.now());save();toast(`Bought: ${u.n}`);renderHome()}return}
+  if(e.target.id==='reset'){if(e.target.dataset.sure){S=FRESH();save();renderHome()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to confirm'}}
+});
+
+/* ---------- repair jobs ---------- */
+function openJob(c){P={mode:'job',car:c,j:JOB[c.j],run:{}};play.hidden=false;document.body.style.overflow='hidden';
+  if(c.st==='ready'){play.hidden=true;document.body.style.overflow='';if(sendToBay(c)){toast(`${c.nm}’s ${shortV(VEH[c.v])} is in a bay`)}else toast('All bays are busy — collect a finished car or buy another bay');P=null;renderHome();return}
+  c.st==='diag'?jobSteps():jobTicket()}
+function jobTicket(){
+  const {car,j}=P,v=VEH[car.v];bar.style.width='10%';fb.textContent='';
+  pb.innerHTML=`<div class="kind">Repair order #${car.id}</div><h2>${j.name}</h2><div class="ticket"><div><b>Customer:</b> ${esc(car.nm)}</div><div><b>Vehicle:</b> ${v.n}</div><div><b>Says:</b> “${j.say}”</div><ul>${j.clues.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <h3 class="sub">Run tests</h3><div class="opts">${j.tests.map((t,i)=>{const need=t.tool&&!S.up[t.tool];return `<button class="opt" data-t="${i}" ${need?'disabled':''}><b>${t.n}</b><small class="${P.run[i]?'res':''}">${need?'Needs a '+UPN[t.tool].toLowerCase()+' (Shop)':P.run[i]?t.r:'Tap to run'}</small></button>`}).join('')}</div>`;
+  pb.querySelector('.opts').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled||P.run[b.dataset.t])return;P.run[b.dataset.t]=1;const y=pb.scrollTop;jobTicket();pb.scrollTop=y};
+  pg.disabled=false;pg.textContent='Make the call';P.go=jobDiag;
+}
+function jobDiag(){
+  const {car,j}=P;bar.style.width='40%';
+  pb.innerHTML=`<div class="kind">Diagnosis</div><h2>What’s wrong with ${esc(car.nm)}’s ${shortV(VEH[car.v])}?</h2><div class="opts">${shuffle([j.a,...j.d]).map(o=>`<button class="opt" data-o="${esc(o)}">${o}</button>`).join('')}</div><div class="why" hidden></div>`;
+  pg.disabled=true;let done=0;
+  pb.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||done)return;const ok=b.dataset.o===esc(j.a);
+    if(ok&&S.cash<j.parts){fb.textContent=`You need ${money(j.parts)} for parts. Finish another job first.`;return}
+    done=1;b.classList.add(ok?'ok':'bad');const w=pb.querySelector('.why');w.hidden=false;
+    if(ok){S.cash-=j.parts;rep(.05);car.st='diag';save();chips();w.innerHTML=`<b>Approved! ${money(j.parts)} in parts ordered.</b> ${j.why}`;pg.textContent='Plan the repair';P.go=jobSteps}
+    else{pb.querySelectorAll('.opt').forEach(x=>{if(x.dataset.o===esc(j.a))x.classList.add('ok')});const loss=Math.round(j.parts*.5)+20;S.cash-=loss;rep(-.3);S.lot=S.lot.filter(x=>x.id!==car.id);save();chips();
+      w.innerHTML=`<b>Comeback.</b> You fixed the wrong thing (${money(loss)} wasted), and ${esc(car.nm)} took the car somewhere else. The real problem: <b>${j.a}</b>. ${j.why}`;pg.textContent='Back to the garage';P.go=()=>$('#px').click()}
+    pg.disabled=false};
+}
+function jobSteps(){
+  const {car,j}=P;bar.style.width='70%';fb.textContent='';let n=0,miss=0;
+  pb.innerHTML=`<div class="kind">Repair plan</div><h2>${j.a}: put the steps in order</h2><p class="txt">A clean plan means a perfect job, a happier customer and a tip.</p><ol class="picked"></ol><div class="tray">${shuffle(j.steps.map((s,i)=>i)).map(i=>`<button class="opt" data-i="${i}">${j.steps[i]}</button>`).join('')}</div><div class="why" hidden></div>`;
+  pg.disabled=true;pg.textContent='Finish the plan';const ol=pb.querySelector('.picked');
+  pb.querySelector('.tray').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;
+    if(+b.dataset.i===n){ol.insertAdjacentHTML('beforeend',`<li>${j.steps[n]}</li>`);b.remove();n++;fb.textContent='';
+      if(n===j.steps.length){car.q=miss===0?'perfect':miss<=2?'good':'rough';rep(car.q==='perfect'?.1:car.q==='good'?.03:-.05);car.st='ready';save();chips();
+        const w=pb.querySelector('.why');w.hidden=false;w.innerHTML=`<b>${car.q==='perfect'?'Perfect plan — expect a tip.':car.q==='good'?'Solid plan.':'Rough, but it’ll get done.'}</b> ${miss} wrong step${miss===1?'':'s'}.`;
+        const free=S.bays.slice(0,bayCount()).some(b=>!b);pg.textContent=free?'Send to a bay':'Park it — bays are full';pg.disabled=false;
+        P.go=()=>{if(free){sendToBay(car);toast(`${car.nm}’s ${shortV(VEH[car.v])} is on the lift`)}$('#px').click()}}}
+    else{miss++;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);fb.textContent='Not next — what has to happen first?'}};
+}
+
+/* ---------- clock ---------- */
+{const now=Date.now(),from=S.t?Math.max(S.t,now-4*3600e3):now,log={e:0,n:0};
+  for(let t=from;t<now;t+=5000)tick(t,log);tick(now,log);save();
+  if(log.n)setTimeout(()=>toast(`While you were away, your crew finished ${log.n} job${log.n>1?'s':''} and earned ${money(log.e)}`),600)}
+setInterval(()=>{const now=Date.now(),before=JSON.stringify([S.lot.length,S.bays.map(b=>!!b)]);tick(now);save();
+  if(play.hidden){if(tab==='garage'){const y=scrollY;renderHome();scrollTo(0,y)}else chips()}},1000);
+
+renderHome();
+}
+</script>
+</body></html>
