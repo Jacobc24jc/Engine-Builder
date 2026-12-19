@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Engine Builder</title>
-<meta name="claude:search" content="A garage tycoon game that teaches how car engines work. Customers bring in cars with real symptoms; the player runs tests, diagnoses the fault, orders the repair steps and earns cash to buy tools, bays, a lift and staff. A tech school of animated blueprint-style lessons on cylinders, timing chains, fuel, turbos, oil and cooling unlocks new job types, with spaced review of missed questions.">
+<meta name="claude:search" content="A mobile idle tycoon game about running a car repair garage. Players tap and upgrade service stations from an oil change bay to performance builds, hire managers to automate them, earn offline income, tap a golden car for bonuses, franchise for permanent multipliers, and take hands-on VIP jobs in a top-down engine teardown. A tech school of animated engine lessons unlocks stations and boosts income.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -76,7 +76,8 @@ input[type=range]{flex:1;accent-color:var(--acc);min-height:44px}
 .top h1{font-size:28px;letter-spacing:.3px}
 .top h1 b{color:var(--acc)}
 .stats{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1.5px solid rgba(207,227,247,.45);border-radius:99px;padding:3px 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.chip{border:1.5px solid rgba(207,227,247,.45);border-radius:99px;padding:3px 9px;font-weight:600;font-size:13px;white-space:nowrap}
+@media(max-width:420px){.stats{gap:4px}.chip{padding:2px 7px;font-size:12.5px}}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 28px;align-items:center;padding:8px 0 22px}
 .hero h2{font-size:clamp(36px,6.5vw,54px)}
 .hero p{color:var(--mut);margin:10px 0 0;max-width:34em}
@@ -103,12 +104,130 @@ input[type=range]{flex:1;accent-color:var(--acc);min-height:44px}
 .ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
 .up{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:12px;border:1.5px solid rgba(207,227,247,.35);background:var(--bg)}
 .up b{font:700 21px "Barlow Condensed"}.up p{margin:0;color:var(--mut);flex:1}
+#sceneW{position:relative;margin:0 -8px}
+.scene .drive{animation:drive 1.3s cubic-bezier(.15,.75,.3,1) both}
+@keyframes drive{from{transform:translateX(-430px)}}
+.scene .leave{animation:leave 1s ease-in forwards}
+@keyframes leave{to{transform:translateX(480px)}}
+.scene .mech{animation:bob .8s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-1.5px)}}
+.scene .arm{transform-box:fill-box;transform-origin:0% 50%;animation:arm .45s ease-in-out infinite alternate}
+@keyframes arm{from{transform:rotate(-30deg)}to{transform:rotate(25deg)}}
+.scene .spk,.bench .spk{animation:spk .55s linear infinite}
+@keyframes spk{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.scene .coinb{animation:coinb .7s ease-in-out infinite alternate}
+@keyframes coinb{to{transform:translateY(-6px)}}
+.scene .sign{animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{opacity:.82}}
+.float{position:absolute;transform:translateX(-50%);font:700 26px "Barlow Condensed";color:var(--y);text-shadow:0 2px 0 #5a4100,0 0 12px rgba(0,0,0,.5);animation:flt 1.4s ease-out forwards;pointer-events:none}
+@keyframes flt{from{opacity:0;margin-top:10px}20%{opacity:1}to{opacity:0;margin-top:-50px}}
+.chip.bump{animation:cbump .5s}
+@keyframes cbump{40%{transform:scale(1.18);background:var(--y);color:#1d1405}}
+#mute{background:transparent;color:var(--ink);cursor:pointer;min-height:32px}
+.chip.hot{background:var(--acc);color:#1d0b03;border-color:var(--acc)}
+.rush{background:#ff4d4d;color:#fff;font-weight:700;font-size:12px;padding:1px 7px;border-radius:5px}
+.goal{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(207,227,247,.15)}
+.goal small{color:var(--mut);min-width:3em;text-align:right}
+.gb{display:block;height:9px;border-radius:99px;background:rgba(207,227,247,.18);overflow:hidden}.gb i{display:block;height:100%;background:var(--y);border-radius:99px}
+.gb.big2{height:14px;margin:8px 0}
+.btn.sm2{min-height:40px;padding:6px 12px;font-size:15px}
+.btn{box-shadow:0 4px 0 #9a3a1c;transition:transform .08s,box-shadow .08s}.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #9a3a1c}
+.btn.ghost{box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.up.got{border-color:var(--y)}
+.stage{margin-top:6px}
+.bench{display:block;width:100%;max-width:440px;margin:0 auto;background:var(--bg2);border:1.5px solid rgba(207,227,247,.25);border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.bench .bt{font:700 13px Barlow;fill:var(--ink)}
+.bench .bolt{cursor:pointer}
+.bench .bh{transform-box:fill-box;transform-origin:center;transition:transform .5s,opacity .5s}
+.bench .bh.out{transform:translateY(-30px) rotate(540deg);opacity:0}
+.bench .oldp{transition:transform .6s ease-in,opacity .6s}.bench .oldp.lift{transform:translateY(-200px);opacity:0}
+.bench .np{cursor:grab}.bench .np.sel rect:first-child{stroke:var(--y);stroke-width:4}
+.bench .np.snap rect:first-child{stroke:var(--ok);stroke-width:4}
+.bench .wr{transform-box:fill-box;transform-origin:0% 50%;transition:transform .08s}
+.mgi{font-size:16px;margin:4px 0 10px}.mgi b{color:var(--y)}
+.mgm{text-align:center;color:var(--y);font-weight:600;min-height:1.5em;margin:8px 0 0}
+.mgb{min-width:180px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dial{cursor:grab}
+#sceneW{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.led{width:min(100%,360px);margin:10px auto;border-collapse:collapse;font-size:16px}.led td{padding:5px 4px;border-bottom:1px solid rgba(207,227,247,.15);text-align:left}.led td+td{text-align:right;font-weight:600}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.chart{display:flex;gap:6px;align-items:stretch;height:150px;margin-top:8px}
+.cb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.cb b{font-size:12px;white-space:nowrap}.cb small{color:var(--mut);font-size:12px}
+.cb span{flex:1;width:100%;display:flex;align-items:flex-end}.cb i{display:block;width:100%;border-radius:5px 5px 0 0}.cb i.p{background:var(--ok)}.cb i.n{background:var(--bad)}
+.rl{display:flex;gap:12px;align-items:center;font-size:18px}.rl b{font:700 26px "Barlow Condensed";color:var(--y)}
+#rinfo{color:var(--mut);font-size:15px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bay{display:block;width:100%;max-width:520px;margin:0 auto;border-radius:12px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.bay .pt{cursor:pointer}.bay .pt:hover>*{filter:brightness(1.15)}
+.bay .ring{stroke-dasharray:101;stroke-dashoffset:101;animation:ring linear forwards;transform-box:fill-box;transform-origin:center;transform:rotate(-90deg)}
+@keyframes ring{to{stroke-dashoffset:0}}
+.bay .shake2{animation:shake .35s}
+.tdh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin:4px auto 8px}.tdh b{display:block;font-weight:600}.tdh small{color:var(--mut)}
+.bayw{position:relative}
+.tipb{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--bg2);border-left:4px solid var(--y);font-size:15px;min-height:3.2em}
+.tipb.bad{border-left-color:var(--bad)}.tipb.flash{animation:tflash .4s}
+@keyframes tflash{from{background:#1d4f80}}
+.tools{display:flex;gap:8px;margin:10px auto;justify-content:center;flex-wrap:wrap}
+.tl{min-height:46px;padding:8px 16px;border-radius:12px;border:1.5px solid rgba(207,227,247,.5);background:var(--bg2);font-weight:600}
+.tl.on{background:var(--y);color:#1d1405;border-color:var(--y)}
+.trayp small{color:var(--mut)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:10px}
+.chipp{min-height:40px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:#16293d;font-size:14px;font-weight:600}
+.chipp.fresh{animation:pop .45s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:25;max-height:82vh;overflow-y:auto;background:var(--bg);border-top:2px solid var(--y);border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);padding:16px 16px calc(20px + env(safe-area-inset-bottom));animation:sup .25s ease-out}
+.sheet[hidden]{display:none}
+@keyframes sup{from{transform:translateY(40%);opacity:0}}
+.sh{max-width:620px;margin:0 auto}.sh h3{font-size:24px;margin-bottom:6px}
+.col{display:grid;gap:8px;margin-top:8px}
+.txt.bad{color:var(--bad)}
+#eng.idle{animation:idle .09s steps(2) infinite}#eng.rough,.tci.rough{animation:rough .14s steps(3) infinite}
+@keyframes idle{50%{transform:translate(.5px,-.4px)}}
+@keyframes rough{33%{transform:translate(2px,-1.5px)}66%{transform:translate(-2px,1px)}}
+.bay .puff,.bench .puff{animation:puff 1.6s ease-out infinite;opacity:0}
+@keyframes puff{0%{opacity:.85;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(6px,-38px) scale(2)}}
+.bay .rat{animation:rat .15s steps(2) infinite}@keyframes rat{50%{transform:translateX(2px)}}
+.bay .flyout{animation:fly .38s ease-in forwards;transform-box:fill-box;transform-origin:center}
+@keyframes fly{to{transform:translateY(120px) scale(.35);opacity:0}}
+.bay .bpop{animation:bpop .45s ease-out forwards}@keyframes bpop{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.bench .stmp{animation:stmp .35s cubic-bezier(.2,1.6,.4,1)}@keyframes stmp{from{transform:scale(2.2);opacity:0}}
+.bench .stamp{transform-box:fill-box;transform-origin:center}
+.tdh{flex-wrap:wrap}.tdh>div{flex:1 1 220px}.clk{display:flex;gap:8px;align-items:center;white-space:nowrap;font-weight:700;font-size:14px;color:var(--y)}.clk .over{color:var(--bad)}
+.topcash{position:sticky;top:58px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg2);border:1.5px solid rgba(207,227,247,.3);border-radius:14px;padding:10px 14px;margin-bottom:12px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.cashbig{font:700 34px/1 "Barlow Condensed";color:var(--y)}.topcash small{color:var(--mut)}
+.bm{display:flex;gap:4px}.bm .sm{min-height:38px;padding:4px 10px;font-weight:700}
+.stations{display:grid;gap:10px}
+.stc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:center;background:var(--bg);border:1.5px solid rgba(207,227,247,.35);border-radius:16px;padding:10px}
+.stc.lock{grid-template-columns:minmax(0,1fr) auto;border-style:dashed}.stc.dim{opacity:.45}
+.stv{position:relative;display:block;width:100%;padding:0;border:0;background:none;border-radius:10px;overflow:hidden;cursor:pointer}
+.stv.tapb{animation:tapb .18s}@keyframes tapb{50%{transform:scale(.96)}}
+.sbay{display:block;width:100%}
+.sbay .carin{animation:cin .7s cubic-bezier(.2,.8,.3,1)}@keyframes cin{from{transform:translateX(-160px)}}
+.sbay .still .arm,.sbay .still{animation:none!important}
+.pg{position:absolute;left:8px;right:8px;bottom:8px;height:8px;border-radius:99px;background:rgba(10,26,44,.85);overflow:hidden}.pg i{display:block;height:100%;width:0;background:var(--y);border-radius:99px}
+.pc{position:absolute;left:8px;top:6px;font:700 15px "Barlow Condensed";color:#fff;text-shadow:0 1px 2px #000;background:rgba(10,26,44,.6);padding:1px 7px;border-radius:6px}
+.tapme2{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--acc);color:#1d0b03;font:700 13px Barlow;padding:4px 10px;border-radius:99px;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.08)}}
+.stl b{display:block;font:700 20px "Barlow Condensed"}.stl small{color:var(--mut);display:block}.stl .need{color:var(--y)}
+.mb{display:block;height:6px;border-radius:99px;background:rgba(207,227,247,.15);margin:6px 0 8px;overflow:hidden}.mb i{display:block;height:100%;background:var(--ok)}
+.stb{display:grid;gap:6px}.btn.ubtn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 12px;font-size:15px}.btn.ubtn small{font-weight:700;font-size:14px}
+.vip{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-bottom:10px;padding:10px 12px;border-radius:14px;border:2px solid var(--y);background:linear-gradient(90deg,rgba(255,210,63,.18),rgba(255,210,63,.04));animation:vglow 1.6s ease-in-out infinite}
+@keyframes vglow{50%{box-shadow:0 0 18px rgba(255,210,63,.35)}}
+.vip.cur{border-color:var(--acc);animation:none}.vip .tt{flex:1}.vip b{display:block}.vip small{color:var(--mut)}.vs{font:700 13px Barlow;color:var(--y);white-space:nowrap}
+.gold{position:fixed;top:104px;left:-80px;z-index:15;border:0;background:none;padding:6px;cursor:pointer;filter:drop-shadow(0 0 10px rgba(255,210,63,.9));animation:gbob .5s ease-in-out infinite alternate}
+@keyframes gbob{to{transform:translateY(-4px)}}
+.float.fixed{position:fixed;z-index:40}
+@media(max-width:560px){.stc{gap:8px;padding:8px}.cashbig{font-size:30px}.stl b{font-size:17px}.btn.ubtn{font-size:13.5px;padding:4px 8px;min-height:44px}.btn.ubtn small{font-size:12.5px}.pc{font-size:13px}}
+.stc{position:relative}.pqb{position:absolute;top:-10px;right:-6px;z-index:2;display:flex;align-items:center;gap:4px;border:2px solid #fff;background:var(--acc);color:#1d0b03;font-weight:700;font-size:15px;padding:4px 10px 4px 8px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:pqb .9s ease-in-out infinite;min-height:40px}
+.pqb span{font-size:12px}@keyframes pqb{50%{transform:translateY(-4px) rotate(-3deg)}}
+.sbt{position:absolute;top:-9px;left:10px;z-index:2;background:var(--y);color:#1d1405;font-weight:700;font-size:12px;padding:2px 8px;border-radius:99px}
+.fbox{background:var(--bg2);border:1.5px solid rgba(255,210,63,.5);border-radius:12px;padding:10px 12px;margin-bottom:12px}.fbox small{display:block;color:var(--y);font-weight:700;font-size:13px}.fbox b{display:block;font-size:17px;margin:2px 0 6px}
+.hw{margin:8px 0 0;color:var(--ink)}.hbtn{min-height:40px}
+.fsheet summary{cursor:pointer;font-size:18px;min-height:30px}.frow{padding:10px 0;border-top:1px solid rgba(207,227,247,.15)}.frow b{display:block}.frow small{display:block;color:var(--mut)}.frow .fl{color:var(--y)}
 .nm{font:600 17px Barlow;min-height:46px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);width:min(100%,320px)}
 </style>
 <div class="wrap">
-<header class="top"><h1 id="gname">Engine <b>Builder</b></h1><div class="stats"><span class="chip" id="cash">$0</span><span class="chip" id="rep">★ 3.0</span><span class="chip" id="stk">No streak yet</span></div></header>
+<header class="top"><h1 id="gname">Engine <b>Builder</b></h1><div class="stats"><span class="chip" id="cash" hidden>$0</span><span class="chip" id="rep">★ 3.0</span><span class="chip" id="lvl">Lv 1</span><button class="chip" id="mute" aria-label="Turn sound off">🔊</button></div></header>
 </div>
-<div id="toast" role="status" aria-live="polite"></div>
+<div id="toast" role="status" aria-live="polite"></div><button id="gold" class="gold" hidden aria-label="Tap the golden car for a bonus"><svg viewBox="0 0 74 32" width="74" height="32"><path d="M2,22 V16 Q4,13 12,12 L20,5 H44 L54,12 Q68,13 70,16 V22 Z" fill="#ffd23f" stroke="#a37a00" stroke-width="1.5"/><path d="M22,7 H42 L49,12 H17 Z" fill="#fff6cc"/><circle cx="16" cy="23" r="5.5" fill="#14181d"/><circle cx="56" cy="23" r="5.5" fill="#14181d"/></svg></button>
 
 <style>
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;position:sticky;top:0;background:var(--bg);z-index:2}
@@ -133,8 +252,8 @@ input[type=range]{flex:1;accent-color:var(--acc);min-height:44px}
 <div class="wrap"><nav class="tabs" role="tablist" id="tabs">
 <button role="tab" data-tab="garage" aria-selected="true">Garage</button>
 <button role="tab" data-tab="school" aria-selected="false">Tech school</button>
-<button role="tab" data-tab="shop" aria-selected="false">Shop</button>
 <button role="tab" data-tab="review" aria-selected="false">Review</button>
+<button role="tab" data-tab="more" aria-selected="false">Franchise</button>
 </nav></div>
 <section class="band"><div class="wrap" id="view"></div></section>
 
@@ -420,14 +539,14 @@ function makeCool(el){
 }
 
 /* ---------- compression ratio ---------- */
-function makeCR(el){
+function makeCR(el,o){o=Object.assign({sw:450,cl:50,ans:true},o||{});
   const col=(x,top,lbl,both)=>`<rect class="m" x="${x-6}" y="20" width="6" height="170"/><rect class="m" x="${x+90}" y="20" width="6" height="170"/><rect class="m" x="${x-6}" y="12" width="102" height="10"/>
 <rect x="${x}" y="22" width="90" height="20" fill="rgba(255,107,61,.6)"/>${both?`<rect x="${x}" y="42" width="90" height="${top-42}" fill="rgba(124,198,255,.45)"/>`:''}
 <rect class="m" x="${x+1}" y="${top}" width="88" height="34" rx="3"/><text class="t12 tc" x="${x+45}" y="${top+60}">${lbl}</text>`;
   el.innerHTML=`<svg viewBox="0 0 300 250" class="eng" role="img" aria-label="Compression ratio diagram">
 ${col(24,162,'Piston at bottom (BDC)',true)}${col(186,42,'Piston at top (TDC)',false)}
-<text class="t9 tc" x="69" y="35">clearance 50 cc</text><text class="t9 tc" x="69" y="104">swept 500 cc</text><text class="t9 tc" x="231" y="35">clearance 50 cc</text>
-<text class="t12 tc" x="150" y="244">(500 + 50) ÷ 50 = 11 : 1</text></svg>`;
+<text class="t9 tc" x="69" y="35">clearance ${o.cl} cc</text><text class="t9 tc" x="69" y="104">swept ${o.sw} cc</text><text class="t9 tc" x="231" y="35">clearance ${o.cl} cc</text>
+<text class="t12 tc" x="150" y="244">${o.ans?`(${o.sw} + ${o.cl}) ÷ ${o.cl} = ${(o.sw+o.cl)/o.cl} : 1`:'(swept + clearance) ÷ clearance = ?'}</text></svg>`;
 }
 
 /* ---------- flow chips ---------- */
@@ -461,7 +580,7 @@ const WORLDS=[
   I('Four strokes, two turns','Each <b>stroke</b> is one trip of the piston — half a turn of the crank. One full cycle takes four strokes, so the crank turns <b>twice (720°)</b> for every power stroke. Drag the slider to step through it yourself.',cyl({ctrl:['play','scrub']})),
   I('1 · Intake','The piston moves down with the <b>intake valve open</b>. That creates low pressure, and air (with fuel) rushes in to fill the cylinder.',cyl({auto:false,theta:90,ctrl:['play','scrub']})),
   I('2 · Compression','Both valves close. The piston rises and squeezes the mixture into about <b>a tenth of its starting space</b>. Squeezing packs it tight and heats it, which makes the burn far more powerful.',cyl({auto:false,theta:270,ctrl:['play','scrub']})),
-  I('3 · Power','Just before the top, the spark plug fires. The burning gas expands violently and shoves the piston down. This is the <b>only stroke that makes work</b> — the crank’s momentum (and the other cylinders) carry the other three.',cyl({auto:false,theta:440,ctrl:['play','scrub']})),
+  I('3 · Power','Just before the top, the spark plug fires. The burning gas expands violently and shoves the piston down. It fires early on purpose: the flame takes a few milliseconds to spread, so lighting it a little before the top makes pressure peak just after the top, when the push does the most good. This is the <b>only stroke that makes work</b> — the crank’s momentum (and the other cylinders) carry the other three.',cyl({auto:false,theta:440,ctrl:['play','scrub']})),
   I('4 · Exhaust','Near the bottom, the <b>exhaust valve opens</b>. The piston rises and pushes the burnt gas out. Then intake starts again.',cyl({auto:false,theta:630,ctrl:['play','scrub']})),
   O('Put the strokes in order, starting with intake.',['Intake','Compression','Power','Exhaust'],'Mechanics remember it as suck, squeeze, bang, blow.'),
   Q('During compression, which valves are open?',['Neither','Intake only','Exhaust only','Both'],'Both are sealed shut. Otherwise the mixture would escape instead of being squeezed.',cyl({auto:false,theta:270,ro:false})),
@@ -477,12 +596,15 @@ const WORLDS=[
   Q('An engine running at 12:1 air-fuel is…',['Rich','Lean','Stoichiometric'],'12:1 means less air per unit of fuel than 14.7:1, so there’s extra fuel. That’s rich.'),
   Q('Which mixture tends to burn hotter?',['Slightly lean','Rich','They burn the same'],'Extra fuel in a rich mixture absorbs heat as it evaporates. Lean mixtures run hotter, which is why a lean condition under load can damage pistons.'),
   Q('Why does squeezing the mixture before ignition make more power?',['Packed-together molecules burn fast and push hard as they expand','It adds more fuel','It cools the mixture','It holds the valves shut'],'Same mixture, smaller space: higher pressure and temperature when it lights, so more force on the piston.'),
-  C('A cylinder pulls in 0.6 grams of air. How many grams of fuel does a 14.7:1 mixture need?',.0408,.002,'g','0.6 ÷ 14.7 ≈ 0.041 g. Tiny — which is why injectors have to be so precise.')
+  I('Working out the fuel','A 14.7:1 ratio means every <b>14.7 grams of air</b> needs <b>1 gram of fuel</b>. So to find the fuel, divide the air by 14.7.<br><br><b>Fuel (g) = air (g) ÷ 14.7</b><br><br>Worked example: a cylinder pulls in 2.94 g of air.<br>2.94 ÷ 14.7 = <b>0.2 g of fuel</b>.<br><br>Going the other way? Air = fuel × 14.7.'),
+  Object.assign(C('A cylinder pulls in 0.6 grams of air. How many grams of fuel does a 14.7:1 mixture need?',.0408,.002,'g','0.6 ÷ 14.7 ≈ 0.041 g. Tiny — which is why injectors have to be so precise.'),{f:'Fuel (g) = air (g) ÷ 14.7',h:'Example: 2.94 g of air ÷ 14.7 = 0.2 g of fuel. Do the same with 0.6 g — a calculator is fine.'})
  ]},
  {id:'w1l4',t:'Compression ratio',d:'Measuring the squeeze, and why knock limits it',cards:[
   I('Measuring the squeeze','Compression ratio compares the space above the piston at the bottom (<b>BDC</b>) to the space left at the top (<b>TDC</b>).<br><br><b>CR = (swept volume + clearance volume) ÷ clearance volume</b>',{k:'cr'}),
-  C('A cylinder sweeps 500 cc and has 50 cc of clearance volume. What’s the compression ratio?',11,.05,': 1','(500 + 50) ÷ 50 = 11, so 11:1.',{k:'cr'}),
-  C('The 3.5L EcoBoost V6 sweeps about 582 cc per cylinder at 10.0:1 compression. How big is the clearance volume?',64.7,.7,'cc','10 = (582 + c) ÷ c → 10c = 582 + c → 9c = 582 → c ≈ 64.7 cc.'),
+  I('How to calculate it','<b>Swept volume</b>: the space the piston sweeps moving from bottom to top.<br><b>Clearance volume</b>: the small space left above the piston at the top.<br><br><b>CR = (swept + clearance) ÷ clearance</b><br><br>Worked example: 450 cc swept, 50 cc clearance.<br>Step 1: add them → 450 + 50 = 500 cc (the whole space at the bottom).<br>Step 2: divide by the clearance → 500 ÷ 50 = 10.<br>Answer: <b>10:1</b>. The mixture gets squeezed into a tenth of its space.',{k:'cr'}),
+  Object.assign(C('A cylinder sweeps 500 cc and has 50 cc of clearance volume. What’s the compression ratio?',11,.05,': 1','(500 + 50) ÷ 50 = 11, so 11:1.',{k:'cr',sw:500,cl:50,ans:false}),{f:'CR = (swept + clearance) ÷ clearance',h:'Example: 450 cc swept + 50 cc clearance = 500 cc. Then 500 ÷ 50 = 10, so 10:1. Now try it with 500 and 50.'}),
+  I('Working backward','Sometimes you know the compression ratio and the swept volume, and need the clearance volume. Rearranging the formula gives a shortcut:<br><br><b>Clearance = swept ÷ (CR − 1)</b><br><br>Why minus 1? The clearance space appears on both the top and bottom of the ratio, so one “part” cancels out.<br><br>Worked example: 540 cc swept at 10:1.<br>Step 1: 10 − 1 = 9.<br>Step 2: 540 ÷ 9 = <b>60 cc</b>.<br>Check it: (540 + 60) ÷ 60 = 10 ✓'),
+  Object.assign(C('The 3.5L EcoBoost V6 sweeps about 582 cc per cylinder at 10.0:1 compression. How big is the clearance volume?',64.7,.7,'cc','10 = (582 + c) ÷ c → 10c = 582 + c → 9c = 582 → c ≈ 64.7 cc.'),{f:'Clearance = swept ÷ (CR − 1)',h:'Example: 540 cc at 10:1 → 10 − 1 = 9 → 540 ÷ 9 = 60 cc. For the EcoBoost: 582 ÷ (10 − 1).'}),
   I('Knock','Squeeze too hard and the last bit of mixture <b>explodes on its own</b> before the flame reaches it. That sharp “ping” hammers pistons and can crack them. A fuel’s <b>octane rating</b> is its resistance to knock — premium fuel lets an engine run more compression or boost.'),
   Q('What does raising the compression ratio do?',['More power and efficiency, but more risk of knock','Less power but smoother running','Nothing unless the engine is turbocharged','Lowers the octane the engine needs'],'Higher compression extracts more energy from each burn — until pressure and heat get high enough to cause knock.'),
   Q('Why do turbo engines usually run lower compression than similar non-turbo engines?',['Boost already raises cylinder pressure, so lower CR keeps knock in check','Turbos need more room for exhaust','Lower CR makes more power on its own','Turbo pistons can’t be made taller'],'Boost packs extra air in before compression even starts. Lower static compression leaves headroom so that doesn’t tip into knock.')
@@ -492,7 +614,7 @@ const WORLDS=[
  {id:'w2l1',t:'Cams and valves',d:'Lobes, lift and overhead cam layouts',cards:[
   I('The camshaft','A camshaft is a rod with egg-shaped <b>lobes</b>. Each lobe pushes its valve open as it turns, and a valve spring closes it. <b>Lift</b> is how far the valve opens; <b>duration</b> is how long it stays open.',cyl({hl:['icam','ecam'],ctrl:['play']})),
   Q('How fast does the camshaft spin compared with the crankshaft?',['Half as fast','The same speed','Twice as fast','A quarter as fast'],'Each valve opens once per cycle, and a cycle is two crank turns. So the cam turns once while the crank turns twice.'),
-  I('Where the cams sit','<b>Pushrod (OHV):</b> one cam down in the block, pushing rods up to rocker arms. Classic V8s.<br><b>SOHC:</b> one cam in each head.<br><b>DOHC:</b> two cams per head — one for intake, one for exhaust. This allows four valves per cylinder and separate timing for each cam. The 3.5L EcoBoost is DOHC.'),
+  I('Where the cams sit','<b>Pushrod (OHV):</b> one cam down in the block, pushing rods up to rocker arms. Classic V8s.<br><b>SOHC:</b> one cam in each head.<br><b>DOHC:</b> two cams per head — one for intake, one for exhaust. This allows four valves per cylinder and separate timing for each cam. The 3.5L EcoBoost is DOHC.<br><br><b>Why four valves?</b> Two small valves give more total opening area than one big one fits, so air flows in and out more easily at high RPM. Smaller valves are also lighter, so they can open and close faster.'),
   Q('How many camshafts does a DOHC V6 have?',['4','2','1','6'],'Two heads (one per bank) × two cams per head = 4.'),
   Q('What closes a valve after the lobe passes?',['The valve spring','The piston','Oil pressure','The next lobe'],'The cam only pushes. A stiff spring pulls the valve back onto its seat.'),
   T('Tap the intake camshaft.','icam','The intake cam sits over the intake valve, on the left in these drawings.'),
@@ -500,7 +622,7 @@ const WORLDS=[
  ]},
  {id:'w2l2',t:'The timing chain',d:'Keeping crank and cams in sync, and what wear does',cards:[
   I('Keeping crank and cams in step','The crank and cams have to stay <b>locked together</b> so the valves open at exactly the right moment. A chain (or a rubber belt on some engines) links them. The cam sprocket has <b>twice the teeth</b> of the crank sprocket — that’s how the 2:1 speed ratio happens.',{k:'timing'}),
-  C('The crank sprocket has 21 teeth. How many teeth does the cam sprocket need?',42,0,'teeth','Twice the teeth means it turns half as fast: the 2:1 ratio the four-stroke cycle needs.'),
+  Object.assign(C('The crank sprocket has 21 teeth. How many teeth does the cam sprocket need?',42,0,'teeth','Twice the teeth means it turns half as fast: the 2:1 ratio the four-stroke cycle needs.'),{f:'Cam teeth = crank teeth × 2',h:'The cam has to turn half as fast as the crank, so its sprocket needs twice as many teeth. Example: 19 crank teeth → 38 cam teeth.'}),
   I('Guides and tensioner','The chain rides on plastic-faced <b>guides</b>. A <b>tensioner</b> pushes a shoe against the slack side to keep it tight. On many engines the tensioner is <b>fed by oil pressure</b> — so at cold start, before pressure builds, a worn chain can slap for a second or two. That’s the classic cold-start rattle.',{k:'timing'}),
   I('Chain stretch','Chains don’t really stretch the steel. The <b>pins and links wear</b>, and all those tiny gaps add up to a longer chain. The cams start to <b>lag behind the crank</b>. Drag the wear slider, then tap “Line up the marks” and see whether they still meet.',{k:'timing',ctrl:['play','stretch'],stretch:12}),
   Q('As a timing chain wears and lengthens, cam timing becomes…',['Retarded (late)','Advanced (early)','Unchanged'],'Extra chain length lets the cams fall behind the crank, so the valves open late.'),
@@ -519,30 +641,31 @@ const WORLDS=[
 ]},
 {id:'w3',t:'More cylinders',s:'Layouts, firing order and displacement.',L:[
  {id:'w3l1',t:'Engine layouts',d:'Inline, V and flat',cards:[
-  I('Arranging cylinders','<b>Inline:</b> all cylinders in one row. Simple and smooth (an inline 6 is naturally balanced), but long.<br><b>V:</b> two banks sharing one crankshaft. Much shorter, so a V6 or V8 fits a smaller engine bay.<br><b>Flat (boxer):</b> two banks lying flat, pistons punching outward. Low and well balanced — Subaru and Porsche use them.',{k:'layouts'}),
+  I('Arranging cylinders','<b>Inline:</b> all cylinders in one row. Simple and smooth (an inline 6 is naturally balanced), but long.<br><b>V:</b> two banks sharing one crankshaft. Much shorter, so a V6 or V8 fits a smaller engine bay.<br><b>Flat (boxer):</b> two banks lying flat, pistons punching outward. Low and well balanced — Subaru and Porsche use them.<br><br><b>Bank angle:</b> the angle between the two rows of a V. Most V6s use <b>60°</b>, because it lets six cylinders fire evenly. Ford’s 3.5L and 2.7L EcoBoost are both 60° V6s; most V8s use 90°.',{k:'layouts'}),
   Q('Why do so many trucks and cars use a V6 instead of an inline 6?',['It’s much shorter, so it fits more engine bays','It always makes more power','It has fewer cylinders','It doesn’t need a timing chain'],'Splitting six cylinders into two rows of three roughly halves the engine’s length.'),
   Q('Ford’s 3.5L EcoBoost V6 has its banks set at what angle?',['60°','90°','45°','180°'],'60° is the natural angle for a V6: 720° ÷ 6 cylinders = 120° between firings, and a 60° V with split crankpins fires evenly.'),
   Q('What makes a flat (boxer) engine naturally smooth?',['Opposite pistons move in and out together, so their shaking cancels','It has more cylinders','It spins slower','It uses a belt instead of a chain'],'Each pair of opposed pistons moves in mirror image, so their forces cancel out.')
  ]},
  {id:'w3l2',t:'Firing order',d:'Spreading out the power pulses',cards:[
   I('One at a time','Cylinders fire in a planned sequence that spreads the power pulses evenly around the crank. A four-stroke V6 gets a power pulse every <b>720° ÷ 6 = 120°</b>. Ford’s 3.5L fires <b>1-4-2-5-3-6</b>, bouncing back and forth between banks.<br><br>Ford numbers <b>cylinders 1–3 on the passenger side (bank 1)</b> and <b>4–6 on the driver side (bank 2)</b>, with cylinder 1 at the front.',{k:'v6'}),
-  C('How many degrees of crank rotation between power pulses on an inline 4?',180,0,'°','720° ÷ 4 = 180°. Fewer cylinders means bigger gaps between pushes, which is why 4-cylinders feel buzzier.'),
-  C('And on a V8?',90,0,'°','720° ÷ 8 = 90°. Overlapping pulses are why V8s feel so smooth.'),
+  Object.assign(C('How many degrees of crank rotation between power pulses on an inline 4?',180,0,'°','720° ÷ 4 = 180°. Fewer cylinders means bigger gaps between pushes, which is why 4-cylinders feel buzzier.'),{f:'Degrees between pulses = 720 ÷ number of cylinders',h:'One four-stroke cycle is 720° and every cylinder fires once in it. Example: a V6 → 720 ÷ 6 = 120°.'}),
+  Object.assign(C('And on a V8?',90,0,'°','720° ÷ 8 = 90°. Overlapping pulses are why V8s feel so smooth.'),{f:'Degrees between pulses = 720 ÷ number of cylinders',h:'Example: a V6 → 720 ÷ 6 = 120°. Do the same with 8 cylinders.'}),
   O('Put the 3.5L EcoBoost firing order together.',['1','4','2','5','3','6'],'1-4-2-5-3-6: every other firing switches banks.'),
   Q('Why alternate between banks?',['To spread the load along the crank and balance the engine','So each bank can cool off','Because the cams can’t keep up','It doesn’t matter which bank fires'],'Alternating banks keeps neighboring crank journals from taking back-to-back hits and smooths the vibration.'),
   Q('A scan tool shows P0304 on a Ford V6. Where is that cylinder?',['Driver side, front','Passenger side, front','Passenger side, rear','Driver side, rear'],'P0304 = misfire in cylinder 4. Ford’s bank 2 (driver side) holds 4–6, and 4 is the front one.')
  ]},
  {id:'w3l3',t:'Displacement',d:'Bore, stroke and where “3.5 liters” comes from',cards:[
-  I('Where “3.5 liters” comes from','<b>Displacement</b> is the total volume all the pistons sweep.<br><br><b>Per cylinder = π/4 × bore² × stroke</b><br><b>Engine = per cylinder × number of cylinders</b><br><br>The 3.5L EcoBoost has a 92.5 mm bore and an 86.6 mm stroke.'),
-  C('Using bore 9.25 cm and stroke 8.66 cm, what’s the displacement of one cylinder?',582,3,'cc','0.7854 × 9.25² × 8.66 ≈ 582 cc. (1 cubic centimeter = 1 cc.)'),
-  C('Six of those cylinders — what’s the total in liters?',3.49,.02,'L','582 × 6 = 3,492 cc ≈ 3.49 L, which is rounded to 3.5.'),
+  I('Where “3.5 liters” comes from','<b>Displacement</b> is the total volume all the pistons sweep.<br><br><b>Per cylinder = π/4 × bore² × stroke</b><br><b>Engine = per cylinder × number of cylinders</b><br><br><b>Bore</b> = cylinder width. <b>Stroke</b> = how far the piston travels. π/4 is about <b>0.7854</b>, and bore² means bore × bore.<br><br><b>Square, over or under?</b> Bore bigger than stroke = <b>oversquare</b> (likes to rev). Stroke bigger than bore = <b>undersquare</b> (low-RPM torque). Equal = square.'),
+  I('Worked example: displacement','Let’s do a 4-cylinder with an 80 mm bore and a 90 mm stroke.<br><br>Step 1: convert mm to cm (÷ 10) → bore 8 cm, stroke 9 cm. Working in cm gives cubic centimeters, and <b>1 cm³ = 1 cc</b>.<br>Step 2: bore² → 8 × 8 = 64.<br>Step 3: × 0.7854 → 64 × 0.7854 = 50.27.<br>Step 4: × stroke → 50.27 × 9 = <b>452 cc per cylinder</b>.<br>Step 5: × cylinders → 452 × 4 = 1,808 cc.<br>Step 6: ÷ 1,000 for liters → <b>1.8 L</b>.<br><br>Now you’ll do the 3.5L EcoBoost: bore 92.5 mm, stroke 86.6 mm.'),
+  Object.assign(C('Using bore 9.25 cm and stroke 8.66 cm, what’s the displacement of one cylinder?',582,3,'cc','0.7854 × 9.25² × 8.66 ≈ 582 cc. (1 cubic centimeter = 1 cc.)'),{f:'cc per cylinder = 0.7854 × bore × bore × stroke (all in cm)',h:'Example: bore 8 cm, stroke 9 cm → 8 × 8 = 64 → 64 × 0.7854 = 50.27 → 50.27 × 9 = 452 cc. Now use 9.25 and 8.66.'}),
+  Object.assign(C('Six of those cylinders — what’s the total in liters?',3.49,.02,'L','582 × 6 = 3,492 cc ≈ 3.49 L, which is rounded to 3.5.'),{f:'Liters = cc per cylinder × cylinders ÷ 1,000',h:'Example: 452 cc × 4 cylinders = 1,808 cc → ÷ 1,000 = 1.8 L. Now use 582 cc and 6 cylinders.'}),
   Q('With a 92.5 mm bore and an 86.6 mm stroke, the EcoBoost is…',['Oversquare (bore bigger than stroke)','Undersquare (stroke bigger than bore)','Perfectly square'],'Oversquare engines have room for bigger valves and a shorter stroke, so they rev happily. Long-stroke (undersquare) engines lean toward low-RPM torque.'),
   Q('Two engines have the same displacement. One is turbocharged. Which can pack more air into each cylinder?',['The turbo engine','The non-turbo engine','They’re always equal'],'Displacement is the size of the cylinder, but boost raises the air’s density. That’s how a 3.5L V6 can out-pull a bigger non-turbo V8. You’ll see how in World 4.')
  ]}
 ]},
 {id:'w4',t:'Air and fuel',s:'Breathing, injection and boost.',L:[
  {id:'w4l1',t:'How an engine breathes',d:'Sensors, fuel trims and the exhaust path',cards:[
-  I('The air path','Air goes through the filter, past the <b>MAF sensor</b> (mass airflow), through the <b>throttle body</b>, into the intake manifold, past the valve and into the cylinder. Exhaust leaves past <b>oxygen sensors</b> on both sides of the catalytic converter.',{k:'flow',steps:['Air filter','MAF sensor','Throttle body','Intake manifold','Intake valve','Cylinder','Exhaust valve','Upstream O2','Catalytic converter','Downstream O2','Muffler']}),
+  I('The air path','Air goes through the filter, past the <b>MAF sensor</b> (mass airflow), through the <b>throttle body</b>, into the intake manifold, past the valve and into the cylinder. Exhaust leaves past <b>oxygen sensors</b> on both sides of the catalytic converter.<br><br>The <b>upstream O2 sensor</b> (before the converter) reads leftover oxygen: lots of oxygen means the burn was lean, very little means rich. The PCM uses it to correct the fuel. The <b>downstream</b> sensor mostly checks that the converter is working.',{k:'flow',steps:['Air filter','MAF sensor','Throttle body','Intake manifold','Intake valve','Cylinder','Exhaust valve','Upstream O2','Catalytic converter','Downstream O2','Muffler']}),
   O('Put the air’s path in order, from outside to the cylinder.',['Air filter','MAF sensor','Throttle body','Intake manifold','Intake valve'],'The MAF has to come before the throttle so it measures every gram of air the engine will burn.'),
   Q('What does the MAF sensor measure?',['The mass of air entering the engine','Fuel pressure','Exhaust oxygen','Boost pressure'],'The PCM uses that air mass to calculate how much fuel to inject for 14.7:1.'),
   Q('What does the upstream O2 sensor tell the PCM?',['Whether the burn was rich or lean, so it can correct the fuel','How hot the engine is','How much air came in','Whether the converter works'],'It sniffs leftover oxygen in the exhaust: lots of oxygen = lean, very little = rich. The downstream sensor mostly checks the catalytic converter.'),
@@ -551,20 +674,21 @@ const WORLDS=[
  ]},
  {id:'w4l2',t:'Fuel injection',d:'Port injection vs direct injection',cards:[
   I('Port injection','The injector sprays into the <b>intake port</b>, onto the back of the intake valve. Fuel pressure is low (roughly 40–60 psi), and the fuel spray keeps the valve washed clean.',cyl({inj:'port',ctrl:['play']})),
-  I('Direct injection','The injector sprays <b>straight into the cylinder</b> at very high pressure — over 2,000 psi on engines like the EcoBoost — from a pump driven by a camshaft. The fuel evaporating inside the cylinder cools the charge, which lets the engine run more compression or boost without knock.',cyl({inj:'direct',ctrl:['play']})),
+  I('Direct injection','The injector sprays <b>straight into the cylinder</b> at very high pressure — over 2,000 psi on engines like the EcoBoost — from a pump driven by a camshaft. The fuel evaporating inside the cylinder cools the charge, which lets the engine run more compression or boost without knock.<br><br>The catch: no fuel washes the intake valves, so carbon builds up on them. That’s why the second-generation 3.5L EcoBoost (2017 on) added <b>port injectors too</b> — port spray keeps the valves clean at light load, and direct injection takes over at high load.',cyl({inj:'direct',ctrl:['play']})),
   T('Tap the fuel injector.','inj','In a direct-injected engine the injector tip sits right in the combustion chamber, facing thousands of degrees and huge pressure.',cyl({inj:'direct',theta:100})),
   Q('How does direct-injection fuel pressure compare with port injection?',['Thousands of psi vs. about 40–60 psi','About the same','Lower, because it’s closer to the cylinder','DI doesn’t use pressure'],'DI has to spray into a cylinder that may already be compressed, so it needs a mechanical high-pressure pump.'),
   Q('Why do direct-injected engines tend to build carbon on the intake valves?',['No fuel sprays across the valves to wash them','The injectors leak oil','DI runs too cold','The cams wear faster'],'Oily vapor from the crankcase vent bakes onto the valves, and with DI no fuel ever rinses it off.'),
   Q('Why did Ford add port injectors alongside direct injectors on the second-generation 3.5L EcoBoost (2017 on)?',['To keep the intake valves clean while keeping DI’s knock resistance','To lower fuel pressure','To remove the high-pressure pump','To make it run on diesel'],'Dual injection gives the best of both: port spray cleans the valves at light load, while direct injection handles high load.')
  ]},
  {id:'w4l3',t:'Turbocharging',d:'Boost, lag, intercoolers and wastegates',cards:[
-  I('Free energy from exhaust','Hot exhaust spins a <b>turbine</b>. A shaft connects it to a <b>compressor</b> on the intake side, which packs extra air into the engine. More air means more fuel can burn, which means more power. Push the throttle up and watch the boost build — that delay is <b>turbo lag</b>.',{k:'turbo'}),
+  I('Free energy from exhaust','Hot exhaust spins a <b>turbine</b>. A shaft connects it to a <b>compressor</b> on the intake side, which packs extra air into the engine. More air means more fuel can burn, which means more power. Push the throttle up and watch the boost build — that delay is <b>turbo lag</b>.<br><br>The 3.5L EcoBoost uses <b>two smaller turbos, one per bank</b>, side by side. Each bank’s exhaust feeds its own turbo, and small turbos spool up faster, so there’s less lag.',{k:'turbo'}),
   I('Intercooler and wastegate','Compressing air heats it, and hot air is less dense and more likely to knock. The <b>intercooler</b> cools it back down. The <b>wastegate</b> is a door that lets some exhaust bypass the turbine once boost hits its target, so the turbo can’t overspin. Floor it in the diagram and watch the wastegate open.',{k:'turbo'}),
   Q('What spins a turbocharger?',['Exhaust gas flowing through the turbine','A belt from the crankshaft','An electric motor','The timing chain'],'A turbo recovers energy that would otherwise leave through the tailpipe. A supercharger, by contrast, is belt-driven by the crank.'),
   Q('What does the intercooler do?',['Cools the compressed air so it’s denser and less likely to knock','Cools the turbo’s oil','Cools the exhaust','Warms the air on cold days'],'Cooler air packs more oxygen into the same space and lowers the chance of knock.'),
   Q('What does the wastegate control?',['Maximum boost, by bypassing exhaust around the turbine','How much fuel is injected','Throttle opening','Oil flow to the turbo'],'Less exhaust through the turbine means less compressor speed, which caps boost.'),
   Q('The 3.5L EcoBoost has two turbos. How are they arranged?',['One per bank, side by side (parallel)','One small and one big in series','Both on the driver side','One for intake, one for exhaust'],'Each bank’s exhaust feeds its own smaller turbo. Smaller turbos spool faster, which cuts lag.'),
-  C('At sea level the air is about 14.7 psi. With 12 psi of boost, what’s the pressure ratio?',1.82,.02,': 1','(14.7 + 12) ÷ 14.7 ≈ 1.82. That’s roughly 82% more air packed into each cylinder before heat losses — why boost makes power.')
+  I('Pressure ratio','A boost gauge shows pressure <b>above</b> the air around you. At sea level that air is already about <b>14.7 psi</b>, so the engine actually sees 14.7 + boost.<br><br><b>Pressure ratio = (14.7 + boost) ÷ 14.7</b><br><br>Worked example: 7 psi of boost.<br>Step 1: 14.7 + 7 = 21.7 psi total.<br>Step 2: 21.7 ÷ 14.7 = <b>1.48</b>.<br>That means about 48% more air packed into each cylinder (before heat losses). A ratio of 2.0 would mean double.'),
+  Object.assign(C('At sea level the air is about 14.7 psi. With 12 psi of boost, what’s the pressure ratio?',1.82,.02,': 1','(14.7 + 12) ÷ 14.7 ≈ 1.82. That’s roughly 82% more air packed into each cylinder before heat losses — why boost makes power.'),{f:'Pressure ratio = (14.7 + boost) ÷ 14.7',h:'Example: 7 psi → 14.7 + 7 = 21.7 → 21.7 ÷ 14.7 = 1.48. Now use 12 psi.'})
  ]}
 ]},
 {id:'w5',t:'Keeping it alive',s:'Oil, cooling and ignition.',L:[
@@ -576,7 +700,7 @@ const WORLDS=[
   Q('Why is oil pressure lower at warm idle than at highway speed?',['The pump is driven by the engine, so it moves less oil at low RPM','The oil gets thicker when hot','The filter closes at idle','The turbos use it all at idle'],'Low warm-idle pressure is normal. Pressure that’s low at all speeds is not.')
  ]},
  {id:'w5l2',t:'Cooling',d:'Thermostats, radiators and fans',cards:[
-  I('Holding the right temperature','The <b>water pump</b> circulates coolant through the block and heads. A <b>thermostat</b> stays closed while the engine is cold, so coolant loops through a bypass and warms up fast. Around operating temperature it opens and sends coolant to the <b>radiator</b>. Try the stuck thermostats.',{k:'cool'}),
+  I('Holding the right temperature','The <b>water pump</b> circulates coolant through the block and heads. A <b>thermostat</b> stays closed while the engine is cold, so coolant loops through a bypass and warms up fast. Around operating temperature it opens and sends coolant to the <b>radiator</b>. Try the stuck thermostats.<br><br><b>Coolant</b> is mixed about 50/50 with water. Pure water could freeze and crack the block in winter, boils at a lower temperature, and corrodes aluminum over time. The mix fixes all three.',{k:'cool'}),
   Q('What does the thermostat do?',['Holds coolant in the engine until it reaches operating temperature','Pumps coolant','Cools the oil','Measures engine temperature for the gauge'],'It’s a wax-pellet valve: the wax melts and expands at its rated temperature and pushes the valve open.'),
   Q('A thermostat stuck open usually causes…',['Slow warm-up, weak heater and a code like P0128','Overheating in traffic','Low oil pressure','A misfire'],'Coolant goes to the radiator before it’s warm, so the engine runs cold. Cold engines waste fuel and the heater blows lukewarm.'),
   Q('A thermostat stuck closed usually causes…',['Overheating, because coolant can’t reach the radiator','A cold engine','Black smoke','A loud rattle at cold start'],'Heat has nowhere to go. Stop driving before the head gasket fails.'),
@@ -584,7 +708,7 @@ const WORLDS=[
   Q('Why use a 50/50 mix of coolant and water instead of plain water?',['It lowers the freezing point, raises the boiling point and fights corrosion','Plain water conducts heat too well','Coolant makes more power','It’s cheaper'],'Pure water can freeze and crack a block in winter, and it corrodes aluminum heads over time.')
  ]},
  {id:'w5l3',t:'Ignition and knock',d:'Spark timing, knock sensors and misfire tests',cards:[
-  I('Tuning the spark','Modern engines use <b>coil-on-plug</b> ignition: a coil sits right on each spark plug and the PCM fires each one. Slide the spark advance: too little and pressure peaks too late (weak); too much and the mixture <b>knocks</b>.',cyl({ctrl:['play','adv'],adv:14})),
+  I('Tuning the spark','Modern engines use <b>coil-on-plug</b> ignition: a coil sits right on each spark plug and the PCM fires each one. Slide the spark advance: too little and pressure peaks too late (weak); too much and the mixture <b>knocks</b>.<br><br><b>Finding a bad coil:</b> scan for the misfiring cylinder (P0303 = cylinder 3), then swap that coil with a neighbor’s. If the misfire moves with the coil, the coil is bad. If it stays put, check the plug, injector or compression.<br><br><b>Turbo engines use colder plugs:</b> a “colder” heat range sheds heat faster, so the tip can’t start glowing under boost and light the mixture too early.',cyl({ctrl:['play','adv'],adv:14})),
   Q('Why does the PCM add more spark advance at high RPM?',['The piston moves faster, so the burn has to start earlier','The fuel burns faster at high RPM','To cool the exhaust','To raise oil pressure'],'The burn takes roughly the same time, but there’s less time per revolution, so the spark has to come sooner.'),
   Q('What does the knock sensor do?',['Listens for knock vibration so the PCM can pull spark timing back','Measures oxygen in the exhaust','Detects a loose timing chain','Counts crank teeth'],'It works like a microphone bolted to the block. When it hears knock, the PCM retards timing until the knock stops.'),
   Q('Cylinder 3 is misfiring. You swap the coils on cylinders 3 and 5, and the code moves to P0305. What’s bad?',['The coil that came from cylinder 3','The spark plug in cylinder 3','The injector in cylinder 5','The PCM'],'The misfire followed the coil, so the coil is the problem. If it had stayed in cylinder 3, you’d check the plug, injector or compression next.'),
@@ -681,8 +805,8 @@ function render(){
         if(n===c.items.length){grade(c,miss===0);why(c,miss===0,miss?'Got there.':null);pg.disabled=false}}
       else{miss++;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);fb.textContent='Not next — try another.'}}}
   if(c.t==='calc'){
-    A.innerHTML=`<div class="calc"><input id="ci" type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer"><span>${c.unit||''}</span></div>`;
-    const ci=A.querySelector('#ci');pg.textContent='Check';
+    A.innerHTML=`${c.f?`<div class="fbox"><small>Formula</small><b>${c.f}</b>${c.h?`<button class="sm hbtn" type="button">Show me how</button><p class="hw" hidden>${c.h}</p>`:''}</div>`:''}<div class="calc"><input id="ci" type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer"><span>${c.unit||''}</span></div>`;
+    const ci=A.querySelector('#ci');pg.textContent='Check';{const hb=A.querySelector('.hbtn');if(hb)hb.onclick=()=>{A.querySelector('.hw').hidden=false;hb.remove();sfx('click')}}
     ci.onkeydown=e=>{if(e.key==='Enter')P.go()};
     P.go=()=>{const x=parseFloat(ci.value.replace(/,/g,''));if(isNaN(x)){fb.textContent='Enter a number first.';return}
       const ok=Math.abs(x-c.ans)<=c.tol+1e-9;grade(c,ok);ci.disabled=true;ci.classList.add(ok?'ok':'bad');fb.textContent='';
@@ -699,29 +823,31 @@ function render(){
 function end(){
   anims=[];bar.style.width='100%';fb.textContent='';
   const m=P.meta,pct=P.total?P.right/P.total:1;
+  if(m.pop!==undefined){const ok=P.right>0,i=m.pop;let t;if(ok){S.sb=S.sb||{};S.sb[i]=Date.now()+45000;const g=Math.round(ipsAll()*30+5);earn(g);sfx('level');t=`<div class="stars">★★★</div><h2>Happy customer!</h2><p>${ST[i].n} runs at <b>3× speed for 45 seconds</b> · +${fmt(g)}</p>`}else t=`<h2>Not quite</h2><p>No harm done. That question comes back in your review so it sticks.</p>`;save();pb.innerHTML=`<div class="endc">${t}</div>`;pg.textContent='Back to the garage';pg.disabled=false;P.go=()=>{tab='garage';$('#px').click()};return}
   if(m.les){
     const s=pct>=.9?3:pct>=.7?2:1,first=!S.done[m.les.id];
     S.done[m.les.id]=Math.max(S.done[m.les.id]||0,s);
-    const gain=first?100+P.right*10:P.right*5;S.cash+=gain;S.xp+=P.xp;
+    const gain=Math.round(first?Math.max(100,ipsAll()*120):10+ipsAll()*20*P.right);earn(gain);
     const today=dayStr(new Date()),yest=dayStr(new Date(Date.now()-864e5));
     if(S.last!==today){S.streak=S.last===yest?S.streak+1:1;S.last=today}
     save();
     const un=first?JOBS.filter(j=>j.cert===m.les.id).map(j=>j.name):[];
     const i=ALL.indexOf(m.les),nx=ALL.slice(i+1).find(l=>unlocked(l)&&!S.done[l.id]);
-    pb.innerHTML=`<div class="endc"><div class="stars">${stars(s)}</div><h2>${m.les.t} — done</h2><p>${P.right} of ${P.total} right on the first try · +${money(gain)} for the garage</p>${un.length?`<p class="txt"><b>Certified!</b> New customers can now bring in: ${un.join(', ')}.</p>`:''}</div>`;
+    pb.innerHTML=`<div class="endc"><div class="stars">${stars(s)}</div><h2>${m.les.t} — done</h2><p>${P.right} of ${P.total} right on the first try · +${money(gain)} for the garage</p>${first&&!un.length?'<p class="txt"><b>Certified!</b> +5% to all income, forever.</p>':''}${un.length?`<p class="txt"><b>Certified!</b> +5% income forever. New VIP jobs: ${un.join(', ')}.</p>`:''}</div>`;
     pg.textContent='Back to the garage';P.go=()=>{tab='garage';$('#px').click()};
     if(nx){pb.querySelector('.endc').insertAdjacentHTML('beforeend',`<button class="btn ghost" id="nxl">Next lesson: ${nx.t}</button>`);pb.querySelector('#nxl').onclick=()=>openSet(nx.cards,{les:nx})}
   }else{
-    const gain=P.right*5;S.cash+=gain;S.xp+=P.xp;save();
+    const gain=Math.round(P.right*ipsAll()*20);earn(gain);save();
     pb.innerHTML=`<div class="endc"><div class="stars">${stars(pct>=.9?3:pct>=.7?2:1)}</div><h2>${m.rev} done</h2><p>${P.right} of ${P.total} right · +${money(gain)}. Misses come back next review.</p></div>`;
     pg.textContent='Back to the garage';P.go=()=>{tab='garage';$('#px').click()};
   }
 }
 /* ---------- state ---------- */
-const KEY='engine-builder-v1';
-const FRESH=()=>({done:{},xp:0,srs:{},streak:0,last:'',cash:500,rep:3,up:{},lot:[],bays:[],nextArr:0,t:0,jobs:0,name:'',seq:0});
+const KEY='engine-builder-idle-v2';try{localStorage.removeItem('engine-builder-idle-v1');localStorage.removeItem('engine-builder-v1')}catch(e){}
+const FRESH=()=>({done:{},srs:{},streak:0,last:'',cash:0,life:0,total:0,wr:0,st:[{lv:1,mgr:false,t0:null}],vip:[],cur:null,seq:0,t:0,bm:1,boost:0,ach:{},vips:0,perfV:0,fr:0,name:'',nextGold:0,nextVip:0,up:{scan:1,boostkit:1,scope:1,smoke:1}});
 let S=FRESH();
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s);}catch(e){}
+S.up={scan:1,boostkit:1,scope:1,smoke:1};
 const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dayStr=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 const unlocked=l=>{if(l.req)return !!S.done[l.req];const i=ORDER.indexOf(l);return i===0||!!S.done[ORDER[i-1].id]};
@@ -729,11 +855,20 @@ const due=()=>Object.keys(S.srs).filter(id=>CARDS[id]&&S.srs[id].d<=Date.now());
 function srs(id,ok){const r=S.srs[id]||{b:1,d:0};r.b=ok?Math.min(5,r.b+1):1;r.d=Date.now()+[0,0,1,3,7,16][r.b]*864e5;S.srs[id]=r;save()}
 function lnum(l){for(let w=0;w<WORLDS.length;w++){const i=WORLDS[w].L.indexOf(l);if(i>=0)return `${w+1}.${i+1}`}return 'Case'}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const money=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString();
+const SUF=['','K','M','B','T','Qa','Qi','Sx'];
+function fmt(n){const neg=n<0;n=Math.abs(n);if(n<1000)return (neg?'-$':'$')+(n<10&&n%1?n.toFixed(1):Math.floor(n));let i=0;while(n>=1000&&i<SUF.length-1){n/=1000;i++}return (neg?'-$':'$')+(n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n))+SUF[i]}
+const money=fmt;
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+/* ---------- sound ---------- */
+let AC=null,muted=false;try{muted=localStorage.getItem('eb-mute')==='1'}catch(e){}
+function sfx(k){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
+  const t=AC.currentTime,tone=(f,d,type,v,at,f2)=>{try{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t+(at||0));if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+(at||0)+d);g.gain.setValueAtTime(v||.05,t+(at||0));g.gain.exponentialRampToValueAtTime(.0001,t+(at||0)+d);o.connect(g);g.connect(AC.destination);o.start(t+(at||0));o.stop(t+(at||0)+d+.03)}catch(e){}};
+  const F={coin:()=>{tone(988,.08,'square',.045);tone(1319,.28,'square',.045,.08)},good:()=>{tone(523,.09,'triangle',.08);tone(659,.09,'triangle',.08,.09);tone(784,.2,'triangle',.08,.18)},bad:()=>tone(220,.28,'sawtooth',.045,0,110),click:()=>tone(1400,.03,'square',.025),ratchet:()=>{for(let i=0;i<4;i++)tone(2200-i*150,.018,'square',.03,i*.045)},engine:()=>{tone(55,1.1,'sawtooth',.045,0,130);tone(82,1.1,'square',.015,0,170)},level:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.16,'square',.05,i*.11)),pour:()=>tone(300,.12,'triangle',.02,0,500),crank:()=>{for(let i=0;i<5;i++)tone(140,.07,'sawtooth',.04,i*.11,90);tone(60,.8,'sawtooth',.05,.55,95)},idle:()=>{for(let i=0;i<24;i++)tone(72,.07,'sawtooth',.035,.6+i*.1)},rough:()=>{for(let i=0;i<24;i++)if(i%3)tone(72+(i%2)*8,.07,'sawtooth',.04,.6+i*.1);else tone(40,.05,'square',.02,.6+i*.1)}};
+  F[k]&&F[k]()}
 
-/* ---------- garage game data ---------- */
-const VEH=[{n:'2011 F-150 3.5L EcoBoost',tb:1,di:1,c:'#b8322a'},{n:'2016 Explorer 3.5L EcoBoost',tb:1,di:1,c:'#30343a'},{n:'2019 Ranger 2.3L EcoBoost',tb:1,di:1,c:'#d98b2b'},{n:'2017 Escape 1.5L EcoBoost',tb:1,di:1,c:'#5b86b5'},{n:'2018 Fusion 2.0L EcoBoost',tb:1,di:1,c:'#8c8f94'},{n:'2014 Silverado 5.3L',di:1,c:'#e4e4e4'},{n:'2013 Mustang 3.7L',c:'#2f5d8a'},{n:'2012 Camry 2.5L',c:'#a8a29a'},{n:'2010 Accord 2.4L',c:'#6b2a2a'},{n:'2015 F-250 6.2L',c:'#f2f2f2'}];
+/* ---------- game data ---------- */
+const VEH=[{n:'2011 F-150 3.5L EcoBoost',tb:1,di:1,v6:1,c:'#b8322a',b:'p'},{n:'2016 Explorer 3.5L EcoBoost',tb:1,di:1,v6:1,c:'#30343a',b:'u'},{n:'2018 F-150 2.7L EcoBoost',tb:1,di:1,v6:1,c:'#1f4f7a',b:'p'},{n:'2013 Taurus SHO 3.5L EcoBoost',tb:1,di:1,v6:1,c:'#5a5f66',b:'s'},{n:'2017 Edge Sport 2.7L EcoBoost',tb:1,di:1,v6:1,c:'#8a1f1f',b:'u'},{n:'2019 Ranger 2.3L EcoBoost',tb:1,di:1,c:'#d98b2b',b:'p'},{n:'2017 Escape 1.5L EcoBoost',tb:1,di:1,c:'#5b86b5',b:'u'},{n:'2018 Fusion 2.0L EcoBoost',tb:1,di:1,c:'#8c8f94',b:'s'},{n:'2014 Silverado 5.3L',di:1,c:'#e4e4e4',b:'p'},{n:'2013 Mustang 3.7L V6',v6:1,c:'#2f5d8a',b:'s'},{n:'2012 Camry 2.5L',c:'#a8a29a',b:'s'},{n:'2010 Accord 2.4L',c:'#7a2b2b',b:'s'},{n:'2015 F-250 6.2L',c:'#f2f2f2',b:'p'}];
 const NAMES=['Dana','Marcus','Kayla','Luis','Brenda','Tyler','Gloria','Hank','Priya','Earl','Jasmine','Wade','Rosa','Cody','Tamika','Dale'];
 const COOL=['Let the engine cool completely','Drain coolant below the thermostat','Remove the thermostat housing','Install the new thermostat and gasket','Refill and bleed the air out','Run to temperature and check for leaks'];
 const JOBS=[
@@ -742,7 +877,7 @@ const JOBS=[
  {id:'tsopen',name:'Cold heater',cert:'w5l2',parts:45,labor:110,time:40,say:'The heater blows lukewarm and the temperature gauge sits low.',clues:['Gauge reads low on the highway','Fuel mileage has dropped'],tests:[{n:'Scan for codes',tool:'scan',r:'P0128 — coolant below thermostat regulating temperature'},{n:'Watch warm-up in live data',tool:'scan',r:'Coolant climbs slowly and levels off at 158°F.'},{n:'Check coolant level',r:'Full.'}],a:'Thermostat stuck open',d:['Thermostat stuck closed','Radiator fan failed','Water pump failed'],why:'Coolant reaches the radiator before the engine is warm, so it never gets up to about 195°F. Highway airflow makes it worse.',steps:COOL},
  {id:'tsclosed',name:'Overheating',cert:'w5l2',parts:45,labor:130,time:40,say:'The gauge shot up to hot and I had to pull over.',clues:['Coolant was full when cold','Heater blows hot'],tests:[{n:'Feel the upper radiator hose (engine hot)',r:'Cool to the touch, even though the engine is hot.'},{n:'Check the radiator fan',r:'Fan is running.'},{n:'Look for leaks',r:'None found.'}],a:'Thermostat stuck closed',d:['Thermostat stuck open','Radiator fan failed','Low engine oil'],why:'A cool upper hose on a hot engine means coolant isn’t flowing to the radiator. A running fan and no leaks rule out the other usual suspects.',steps:COOL},
  {id:'fan',name:'Hot in traffic',cert:'w5l2',parts:180,labor:90,time:35,say:'It runs hot sitting in traffic but it’s fine on the highway. The AC gets warm at red lights.',clues:['Coolant full','Thermostat replaced last year'],tests:[{n:'Turn the AC on at idle',r:'The radiator fan never starts.'},{n:'Check the fan fuse',r:'Fuse is good.'},{n:'Jump power to the fan motor',r:'Still doesn’t spin — the motor is dead.'}],a:'Radiator fan motor failed',d:['Thermostat stuck open','Water pump failed','Clogged air filter'],why:'At highway speed air rams through the radiator on its own; at a stop only the fan moves air. A good fuse and a motor that won’t spin on direct power pins it on the motor.',steps:['Disconnect the battery','Unplug the fan connector','Unbolt and lift out the fan shroud','Install the new fan assembly','Reconnect and test with the AC on']},
- {id:'coil',name:'Misfire',cert:'w5l3',parts:70,labor:60,time:25,say:'It shakes when I accelerate hard and the engine light flashes.',clues:['Smooth at idle'],tests:[{n:'Scan for codes',tool:'scan',r:'P0303 — cylinder 3 misfire'},{n:'Swap coils 3 and 1, then road test',r:'The code changes to P0301.'},{n:'Pull the cylinder 3 plug',r:'Looks fine, gapped to spec.'}],a:'Ignition coil (the one that came from cylinder 3)',d:['Spark plug in cylinder 3','Fuel injector in cylinder 3','Timing chain'],why:'The misfire followed the coil, so the coil is bad. If it had stayed on cylinder 3, you’d look at the plug, injector or compression next.',steps:['Let the engine cool','Unplug the coil connector','Pull the coil off the plug','Install the new coil and torque the bolt','Clear codes and road test']},
+ {id:'coil',name:'Misfire',cert:'w5l3',parts:70,labor:60,time:25,say:'It shakes when I accelerate hard and the engine light flashes.',clues:['Smooth at idle'],tests:[{n:'Scan for codes',tool:'scan',r:'P030# — cylinder # misfire'},{n:'Swap coils # and %, then road test',r:'The code moves to P030%. The coils are back where they started.'},{n:'Check the cylinder # plug gap',r:'Gapped to spec.'}],a:'Bad ignition coil',d:['Spark plug in cylinder 3','Fuel injector in cylinder 3','Timing chain'],why:'The misfire followed the coil, so the coil is bad. If the misfire had stayed on the same cylinder, you’d look at the plug, injector or compression next.',steps:['Let the engine cool','Unplug the coil connector','Pull the coil off the plug','Install the new coil and torque the bolt','Clear codes and road test']},
  {id:'plugs',name:'Stumble under load',cert:'w5l3',tb:1,parts:90,labor:180,time:50,say:'It stumbles when I get on it, especially towing.',clues:['105,000 miles on the original plugs'],tests:[{n:'Scan for codes',tool:'scan',r:'P0300 — random misfire, several cylinders'},{n:'Swap a coil and road test',r:'The misfire doesn’t follow the coil.'},{n:'Pull a spark plug',r:'The gap has worn wide and the electrode is rounded off.'}],a:'Worn spark plugs',d:['One bad ignition coil','Thermostat stuck open','Vacuum leak'],why:'Several cylinders misfiring and a misfire that doesn’t follow a coil point to something every cylinder shares. Worn, wide plugs need more voltage, and boost pressure makes the spark even harder to jump.',steps:['Let the engine cool','Remove the coils','Blow debris out of the plug wells','Remove the old plugs','Gap and torque the new plugs','Reinstall the coils and test']},
  {id:'vac',name:'Lean codes',cert:'w4l1',parts:25,labor:90,time:30,say:'It idles rough and I hear a hiss under the hood.',clues:['Check engine light on'],tests:[{n:'Scan for codes',tool:'scan',r:'P0171 and P0174 — both banks lean'},{n:'Check fuel trims in live data',tool:'scan',r:'Long-term trim +20% at idle, about +2% at 2,500 RPM.'},{n:'Smoke test the intake',tool:'smoke',r:'Smoke pours out of a cracked PCV hose.'}],a:'Vacuum leak after the MAF',d:['Dirty MAF sensor','Bad bank 1 O2 sensor','Clogged catalytic converter'],why:'Both banks lean with trims high only at idle: a fixed leak is a big share of the small idle airflow and a tiny share at higher RPM.',steps:['Find the leak with smoke','Remove the cracked hose','Install the new hose and clamps','Smoke test again to confirm','Clear codes and let trims relearn']},
  {id:'maf',name:'Hesitation',cert:'w4l1',parts:15,labor:50,time:20,say:'It hesitates when I accelerate and my mileage dropped.',clues:['Check engine light on'],tests:[{n:'Scan for codes',tool:'scan',r:'P0171 and P0174 — both banks lean'},{n:'Check fuel trims in live data',tool:'scan',r:'About +15% at idle AND +15% at 2,500 RPM.'},{n:'Smoke test the intake',tool:'smoke',r:'No leaks found.'}],a:'Dirty MAF sensor reading low',d:['Vacuum leak after the MAF','Bad ignition coil','Thermostat stuck open'],why:'Trims high at every RPM means the MAF under-reports air across the board. A vacuum leak shows mostly at idle — and the smoke test found nothing.',steps:['Unplug the MAF sensor','Remove the sensor','Spray it with MAF cleaner only — never touch the wires','Let it dry completely','Reinstall and reset fuel trims']},
@@ -751,157 +886,361 @@ const JOBS=[
  {id:'vct',name:'Rough idle',cert:'w2l3',parts:70,labor:110,time:35,say:'It idles rough and the engine light is on.',clues:['No rattle on cold start'],tests:[{n:'Scan for codes',tool:'scan',r:'P0012 — intake cam timing over-retarded, bank 1'},{n:'Check oil level and condition',r:'Full and clean.'},{n:'Command the VCT solenoid with the scan tool',tool:'scan',r:'Cam angle doesn’t change at all.'}],a:'Stuck VCT solenoid',d:['Stretched timing chain','Low engine oil','Bad spark plug'],why:'The oil is fine and the cam won’t respond when the solenoid is commanded, so the valve steering oil to the phaser is stuck. A stretched chain gives a steady offset, but the phaser still responds.',steps:['Disconnect the battery','Unplug the solenoid connector','Unbolt and remove the solenoid','Install the new solenoid with a fresh O-ring','Clear codes and verify the cam responds']},
  {id:'chain',name:'Cold-start rattle',cert:'w2l2',tb:1,parts:650,labor:1400,time:120,say:'It rattles for a few seconds on cold starts and the engine light is on.',clues:['140,000 miles','Idle dips low at stops'],tests:[{n:'Scan for codes',tool:'scan',r:'P0016 — crank/cam position correlation'},{n:'Check cam timing in live data',tool:'scan',r:'The cams sit several degrees late at base timing; the phasers still respond.'},{n:'Ask about oil changes',r:'They’ve been irregular.'}],a:'Stretched timing chain',d:['Stuck VCT solenoid','Bad crankshaft sensor','Low coolant'],why:'Cold-start rattle while the tensioner pumps up, plus a correlation code with the phasers still working, is the classic stretched-chain pattern. Skipped oil changes speed up the wear.',steps:['Drain fluids and remove the front cover','Lock the cams and crank at the timing marks','Remove the tensioners, guides and old chains','Install new chains, guides and tensioners with the marks aligned','Turn the engine by hand twice and recheck the marks','Reassemble, refill and verify no codes']}
 ];
+const PM={oil:['fluids','Oil filter'],filter:['filters','Air filter'],tsopen:['cooling','Thermostat'],tsclosed:['cooling','Thermostat'],fan:['cooling','Fan assembly'],coil:['ignition','Ignition coil'],plugs:['ignition','Spark plugs'],vac:['hoses','PCV hose'],maf:['sensors','MAF sensor'],boost:['hoses','Intercooler coupler'],carbon:['heavy','Intake manifold'],vct:['sensors','VCT solenoid'],chain:['heavy','Timing chain kit']};
+JOBS.forEach(j=>{[j.cat,j.part]=PM[j.id]});
 const JOB=Object.fromEntries(JOBS.map(j=>[j.id,j]));
-const UP=[
- {id:'scan',n:'Scan tool',c:350,d:'Reads codes and live data. Most diagnostic tests need one.'},
- {id:'boostkit',n:'Boost leak tester',c:250,d:'Pressure-tests turbo plumbing.'},
- {id:'scope',n:'Borescope',c:300,d:'A camera on a cable for seeing inside the intake and cylinders.'},
- {id:'smoke',n:'Smoke machine',c:500,d:'Fills the intake with smoke so vacuum leaks show themselves.'},
- {id:'sign',n:'Lit sign out front',c:600,d:'Customers show up faster, and the lot holds two more cars.'},
- {id:'lift',n:'Two-post lift',c:900,d:'Every job finishes 30% faster.'},
- {id:'tech1',n:'Hire a lube tech',c:1200,d:'Handles oil changes and air filters on their own, even while you’re away.'},
- {id:'bay2',n:'Second bay',c:1500,d:'Work on two cars at once.'},
- {id:'bay3',n:'Third bay',c:4000,req:'bay2',d:'Work on three cars at once.'},
- {id:'tech2',n:'Hire a master tech',c:6000,req:'tech1',d:'Takes any job you’re certified for, unattended, at 60% of the profit.'}
-];
-const UPN=Object.fromEntries(UP.map(u=>[u.id,u.n]));
-const bayCount=()=>1+(S.up.bay2?1:0)+(S.up.bay3?1:0);
-const lotMax=()=>4+(S.up.sign?2:0);
-const arrEvery=()=>(S.up.sign?18:28)*1000/(.7+S.rep*.1);
-const speed=()=>S.up.lift?.7:1;
-const pool=()=>JOBS.filter(j=>!j.cert||S.done[j.cert]);
-const shortV=v=>v.n.split(' ').slice(0,2).join(' ');
-function spawn(at){const P0=pool(),j=P0[Math.floor(Math.random()*P0.length)],vs=VEH.filter(v=>(!j.tb||v.tb)&&(!j.di||v.di)),v=vs[Math.floor(Math.random()*vs.length)];
-  S.lot.push({id:++S.seq,j:j.id,v:VEH.indexOf(v),nm:NAMES[Math.floor(Math.random()*NAMES.length)],st:'new'})}
-function tick(now,log){
-  while(S.bays.length<bayCount())S.bays.push(null);
-  if(!S.nextArr)S.nextArr=now+3000;
-  let guard=0;while(now>=S.nextArr&&guard++<2000){if(S.lot.length<lotMax())spawn(S.nextArr);S.nextArr+=arrEvery()}
-  S.bays.forEach((b,i)=>{if(b&&b.auto&&now>=b.start+b.dur){S.cash+=b.pay;S.jobs++;if(log){log.e+=b.pay;log.n++}S.bays[i]=null}});
-  if(S.up.tech1||S.up.tech2)S.bays.forEach((b,i)=>{if(b)return;
-    const k=S.lot.findIndex(c=>c.st==='new'&&(!JOB[c.j].cert||S.up.tech2));if(k<0)return;
-    const c=S.lot.splice(k,1)[0],j=JOB[c.j],rate=j.cert?.6:.8;
-    S.bays[i]={car:c,start:now,dur:j.time*1000*speed()*1.2,pay:Math.round((j.labor+j.parts*.3)*rate),auto:true}});
-}
-function sendToBay(c){const i=S.bays.findIndex(b=>!b);if(i<0)return false;const j=JOB[c.j];
-  const tip=c.q==='perfect'?Math.round(j.labor*.15*S.rep/3):0;
-  S.lot=S.lot.filter(x=>x.id!==c.id);
-  S.bays[i]={car:c,start:Date.now(),dur:j.time*1000*speed(),pay:j.labor+Math.round(j.parts*1.3)+tip,tip,auto:false};save();return true}
-function collect(i){const b=S.bays[i];if(!b||b.auto||Date.now()<b.start+b.dur)return;S.cash+=b.pay;S.jobs++;S.bays[i]=null;save();toast(`${b.car.nm} paid ${money(b.pay)}${b.tip?` (incl. ${money(b.tip)} tip)`:''}`);renderHome()}
-const rep=d=>{S.rep=Math.max(0,Math.min(5,S.rep+d))};
+/* ---------- idle economy ---------- */
+const ST=[
+ {n:'Oil Change Bay',d:'Quick lube and filter swaps',cy:2,inc:2,cost:4,mg:60,les:null,c:'#b8322a'},
+ {n:'Air & Filter Bay',d:'Air filters, intake cleaning, MAF service',cy:3,inc:15,cost:60,mg:900,les:'w1l1',c:'#5b86b5'},
+ {n:'Tune-Up Bay',d:'Spark plugs, coils and misfires',cy:4.5,inc:110,cost:720,mg:9000,les:'w1l3',c:'#d98b2b'},
+ {n:'Timing Shop',d:'Chains, tensioners and VCT solenoids',cy:6,inc:800,cost:8640,mg:1e5,les:'w2l2',c:'#e4e4e4'},
+ {n:'Fuel & Air Lab',d:'Lean codes, fuel trims and smoke tests',cy:8,inc:6000,cost:103680,mg:1.2e6,les:'w4l1',c:'#30343a'},
+ {n:'Turbo Shop',d:'Boost leaks, wastegates and turbos',cy:10,inc:45000,cost:1.24e6,mg:1.5e7,les:'w4l3',c:'#2f5d8a'},
+ {n:'Cooling Service',d:'Thermostats, fans and radiators',cy:14,inc:340000,cost:1.49e7,mg:1.8e8,les:'w5l2',c:'#7a2b2b'},
+ {n:'Engine Rebuilds',d:'Heads, bottom ends and full rebuilds',cy:20,inc:2.6e6,cost:1.79e8,mg:2.2e9,les:'w5l3',c:'#8c8f94'}];
+const MILES=[10,25,50,100,150,200,300,400,500];
+const lessonsDone=()=>ORDER.filter(l=>S.done[l.id]).length;
+const stS=i=>S.st[i]||(S.st[i]={lv:0,mgr:false,t0:null});
+const mileK=lv=>MILES.filter(m=>lv>=m).length;
+const nextMile=lv=>MILES.find(m=>lv<m);
+const sbOn=i=>S.sb&&S.sb[i]>Date.now();
+const cyc=i=>Math.max(.25,ST[i].cy/Math.pow(2,mileK(stS(i).lv))/(sbOn(i)?3:1))*1000;
+const boostOn=()=>Date.now()<(S.boost||0);
+const achN=()=>Object.keys(S.ach||{}).length;
+const gmult=()=>(1+.02*(S.wr||0))*(1+.05*lessonsDone())*(1+.01*achN())*(boostOn()?2:1);
+const perCyc=i=>ST[i].inc*stS(i).lv*gmult();
+const ips=()=>ST.reduce((a,_,i)=>a+(stS(i).lv&&stS(i).mgr?perCyc(i)/(cyc(i)/1000):0),0);
+const ipsAll=()=>Math.max(ips(),ST.reduce((a,_,i)=>a+(stS(i).lv?perCyc(i)/(cyc(i)/1000):0),0)*.25,1);
+const upCost=(i,n)=>{const lv=stS(i).lv,b=ST[i].cost,r=1.15;return b*Math.pow(r,lv)*(Math.pow(r,n)-1)/(r-1)};
+const maxBuy=i=>{let n=0;while(n<1000&&upCost(i,n+1)<=S.cash)n++;return n};
+const buyN=i=>S.bm==='max'?Math.max(1,maxBuy(i)):S.bm;
+const canUnlock=i=>!ST[i].les||!!S.done[ST[i].les];
+function earn(n,x,y){S.cash+=n;S.life+=n;S.total=(S.total||0)+n;if(x!==undefined)floatAt('+'+fmt(n),x,y)}
+function stTick(now,offline){let got=0;
+  ST.forEach((d,i)=>{const s=stS(i);if(!s.lv||s.t0===null)return;const c=cyc(i);if(now-s.t0<c)return;
+    if(s.mgr){const n=Math.floor((now-s.t0)/c);got+=n*perCyc(i);s.t0+=n*c}else{got+=perCyc(i);s.t0=null;if(!offline)pending.push(i)}
+    if(!offline)coinFx(i)});
+  if(got){S.cash+=got;S.life+=got;S.total=(S.total||0)+got}
+  if(!offline)ST.forEach((d,i)=>{const s=stS(i);if(s.lv&&s.mgr&&s.t0===null)s.t0=now});
+  return got}
+let pending=[];
+/* golden car + VIP */
+function vipSpawn(){const cert=JOBS.filter(j=>!j.cert||S.done[j.cert]),P0=Math.random()<.45&&cert.length>2?cert:JOBS.filter(j=>!S.vip.some(v=>v.j===j.id)),j=P0[Math.floor(Math.random()*P0.length)],vs=VEH.filter(v=>v.v6&&(!j.tb||v.tb)&&(!j.di||v.di)),v=vs[Math.floor(Math.random()*vs.length)],cyl=1+Math.floor(Math.random()*6);
+  const hard=j.cert&&!S.done[j.cert],rw=Math.max(150,ipsAll()*90)*(1+DIFF2[j.id]*.4)*(hard?1.5:1);S.vip.push({hard,id:++S.seq,j:j.id,cyl,alt:cyl%3===0?cyl-1:cyl+1,v:VEH.indexOf(v),nm:NAMES[Math.floor(Math.random()*NAMES.length)],arr:Date.now(),pat:360000,reward:Math.round(rw)})}
+const DIFF2={oil:1,filter:1,tsopen:2,tsclosed:2,fan:2,coil:2,maf:2,plugs:3,vac:3,boost:3,vct:4,carbon:4,chain:5};
+let gold=null;
+function goldTick(now){if(!S.nextGold)S.nextGold=now+45000;if(!gold&&now>S.nextGold){gold={t:now,x:-60};S.nextGold=now+60000+Math.random()*90000;const g=$('#gold');if(g){g.hidden=false;g.style.left='-80px'}}
+  if(gold){const g=$('#gold'),p=(now-gold.t)/9000;if(p>=1){gold=null;if(g)g.hidden=true;return}if(g)g.style.left=`calc(${p*110-10}% - 30px)`}}
+function tapGold(){if(!gold)return;gold=null;$('#gold').hidden=true;sfx('level');
+  if(Math.random()<.5){S.boost=Math.max(Date.now(),S.boost||0)+60000;toast('⚡ Golden car! Double income for 60 seconds')}else{const b=Math.max(50,ipsAll()*45);earn(b);toast(`⚡ Golden car! +${fmt(b)}`)}save();renderHome()}
+const ACH=[
+ ['up1','First upgrade','Level any station to 2',()=>S.st.some(s=>s&&s.lv>=2)],['tire','Two-bay shop','Open the Air & Filter Bay',()=>stS(1).lv>0],['mgr1','Hands off','Hire your first manager',()=>S.st.some(s=>s&&s.mgr)],
+ ['oil25','Lube legend','Oil Change Bay to level 25',()=>stS(0).lv>=25],['oil100','Ten-minute oil change','Oil Change Bay to level 100',()=>stS(0).lv>=100],['four','Growing shop','Open 4 stations',()=>S.st.filter(s=>s&&s.lv).length>=4],
+ ['allm','Fully staffed','Managers on every open station',()=>S.st.filter(s=>s&&s.lv).length>=3&&S.st.every(s=>!s||!s.lv||s.mgr)],['all8','Full service','Open all 8 stations',()=>ST.every((_,i)=>stS(i).lv)],
+ ['vip1','VIP treatment','Fix a VIP car by hand',()=>(S.vips||0)>=1],['vip10','Regular wrench','Fix 10 VIP cars',()=>(S.vips||0)>=10],['perf5','Clean hands','5 perfect VIP repairs',()=>(S.perfV||0)>=5],
+ ['l3','Certified','Finish 3 Tech school lessons',()=>lessonsDone()>=3],['lall','Master certified','Finish every lesson',()=>lessonsDone()>=ORDER.length],
+ ['m1','Millionaire','Earn $1M in one run',()=>S.life>=1e6],['b1','Billionaire','Earn $1B in one run',()=>S.life>=1e9],['fr1','Franchise','Open your first franchise',()=>(S.fr||0)>=1]];
+function checkAch(){S.ach=S.ach||{};for(const [id,n] of ACH)if(!S.ach[id]&&ACH.find(a=>a[0]===id)[3]()){S.ach[id]=1;sfx('level');toast(`🏆 ${n} · +1% income forever`)}}
+const wrGain=()=>Math.floor(Math.sqrt(S.life/1e6)*10);
 
-/* ---------- garage scene ---------- */
-const truck=(x,y,c,s)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><path d="M2,22 V14 H10 L16,5 H36 L39,14 H70 V22 Z" fill="${c}" stroke="#cfe3f7" stroke-width="1.2"/><path d="M18,7.5 H34 L36,13 H13 Z" fill="#0a2340" opacity=".75"/><circle cx="16" cy="23" r="5.5" fill="#111" stroke="#cfe3f7"/><circle cx="57" cy="23" r="5.5" fill="#111" stroke="#cfe3f7"/></g>`;
-function scene(){
-  const now=Date.now(),nb=bayCount();
-  let h=`<svg viewBox="0 0 360 236" class="scene" role="img" aria-label="Your garage: service bays and the customer lot">
-<rect x="4" y="34" width="352" height="122" rx="4" fill="#133c66" stroke="#cfe3f7" stroke-width="1.5"/><path d="M4,34 L180,14 L356,34" fill="#0d3157" stroke="#cfe3f7" stroke-width="1.5"/>
-<rect x="104" y="2" width="152" height="24" rx="4" fill="#ff6b3d"/><text x="180" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#1d0b03" style="fill:#1d0b03">${esc((S.name||'Engine Builder Garage').slice(0,26))}</text>`;
-  for(let i=0;i<3;i++){const x=14+i*114,b=S.bays[i];
-    if(i>=nb){h+=`<rect x="${x}" y="46" width="104" height="100" rx="3" fill="none" stroke="#a9c4df" stroke-dasharray="5 4"/><text x="${x+52}" y="100" text-anchor="middle" font-size="11" style="fill:#a9c4df">Bay for sale</text>`;continue}
-    h+=`<g class="${b?'tapme':''}" data-bay="${i}"><rect x="${x}" y="46" width="104" height="100" rx="3" fill="#0a2340" stroke="#cfe3f7"/>`;
-    if(S.up.lift)h+=`<rect x="${x+6}" y="56" width="5" height="64" fill="#a9c4df"/><rect x="${x+93}" y="56" width="5" height="64" fill="#a9c4df"/>`;
-    h+=`<text x="${x+6}" y="58" font-size="10" style="fill:#a9c4df">Bay ${i+1}</text>`;
-    if(b){const p=Math.min(1,(now-b.start)/b.dur),done=p>=1;
-      h+=truck(x+16,done?84:76,VEH[b.car.v].c)+`<rect x="${x+10}" y="118" width="84" height="7" rx="3" fill="#1b4775"/><rect x="${x+10}" y="118" width="${84*p}" height="7" rx="3" fill="${done?'#7ee0b0':'#ffd23f'}"/>`+
-        `<text x="${x+52}" y="139" text-anchor="middle" font-size="11" font-weight="700" style="fill:${done&&!b.auto?'#7ee0b0':'#f1f7fd'}">${done?(b.auto?'Wrapping up':'Tap to collect '+money(b.pay)):(b.auto?'Crew: ':'')+Math.ceil((b.start+b.dur-now)/1000)+'s left'}</text>`}
-    else h+=`<text x="${x+52}" y="100" text-anchor="middle" font-size="11" style="fill:#a9c4df">Empty</text>`;
-    h+='</g>'}
-  h+=`<line x1="0" y1="168" x2="360" y2="168" stroke="#a9c4df" stroke-dasharray="2 5"/><text x="6" y="182" font-size="10" style="fill:#a9c4df">Customer lot ${S.lot.length}/${lotMax()}</text>`;
-  for(let i=0;i<lotMax();i++){const x=6+i*59,c=S.lot[i];
-    if(c){h+=`<g class="tapme" data-car="${c.id}">${truck(x,196,VEH[c.v].c,.75)}<circle cx="${x+48}" cy="192" r="9" fill="${c.st==='new'?'#ff6b3d':'#7ee0b0'}"/><text x="${x+48}" y="196" text-anchor="middle" font-size="11" font-weight="700" style="fill:#1d0b03">${c.st==='new'?'!':c.st==='diag'?'…':'✓'}</text></g>`}
-    else h+=`<rect x="${x+2}" y="192" width="52" height="26" rx="3" fill="none" stroke="#a9c4df" stroke-opacity=".35" stroke-dasharray="3 3"/>`}
-  return h+'</svg>';
-}
+/* ---------- garage view ---------- */
+const BODY={p:['M2,22 V14 H10 L16,5 H36 L39,14 H70 V22 Z','M18,7.5 H34 L36,13 H13 Z'],s:['M2,22 V16 Q4,13 12,12 L20,5 H44 L54,12 Q68,13 70,16 V22 Z','M22,7 H42 L49,12 H17 Z'],u:['M2,22 V12 L8,4 H52 L60,11 Q69,12 70,15 V22 Z','M10,6.5 H50 L56,11 H8 Z']};
+const whl=x=>`<circle cx="${x}" cy="23" r="5.6" fill="#14181d"/><circle cx="${x}" cy="23" r="2.4" fill="#9aa6b2"/>`;
+const carSVG=(v,col)=>{const V=VEH[v],[b,w]=BODY[V.b];return `<ellipse cx="36" cy="28.5" rx="35" ry="2.6" fill="#000" opacity=".4"/><path d="${b}" fill="${col||V.c}" stroke="#0a1a2c" stroke-width="1.2"/><path d="${b}" fill="url(#shine)"/><path d="${w}" fill="#a9d0f0" opacity=".9"/><rect x="66" y="15.5" width="4" height="3" rx="1" fill="#ffe28a"/><rect x="2" y="15.5" width="3" height="3" rx="1" fill="#ff5a4a"/>${whl(16)}${whl(56)}`};
+const MECH=`<g class="mech"><rect x="-6" y="-37" width="12" height="4" rx="2" fill="#ffd23f"/><circle cx="0" cy="-30" r="5" fill="#e9b98f"/><rect x="-5.5" y="-25" width="11" height="15" rx="3" fill="#ff6b3d"/><rect x="-5" y="-11" width="4" height="11" rx="1" fill="#22313f"/><rect x="1" y="-11" width="4" height="11" rx="1" fill="#22313f"/><g class="arm"><rect x="3" y="-23" width="11" height="3.2" rx="1.6" fill="#ff6b3d"/><path d="M13,-26 h3 v9 h-3 z" fill="#cfd6dd"/></g></g>`;
+const SPK=[[-6,-14],[8,-18],[2,-22],[-10,-6]].map(([dx,dy],i)=>`<circle class="spk" r="1.6" fill="#ffd23f" style="--dx:${dx}px;--dy:${dy}px;animation-delay:${i*.15}s"/>`).join('');
+const DEFS=`<defs><linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient></defs>`;
+function bayArt(i,run){const s=stS(i),mg=s.mgr,lift=s.lv>=25;return `<svg viewBox="0 0 150 78" class="sbay" aria-hidden="true">${DEFS}<rect width="150" height="78" rx="10" fill="#0a1a2c"/><rect y="0" width="150" height="9" fill="#a9b9c8" opacity=".5"/><rect x="66" y="9" width="18" height="3" fill="#ffe9a8"/><path d="M66,12 h18 L140,76 H10 Z" fill="url(#cone)"/><rect y="70" width="150" height="8" fill="#2b3d50"/>
+${lift?'<rect x="14" y="30" width="4" height="40" fill="#6f8296"/><rect x="104" y="30" width="4" height="40" fill="#6f8296"/>':''}
+<g transform="translate(22 ${lift?36:42})"><g class="${run?'carin':''}">${carSVG(i%VEH.length,ST[i].c)}</g></g>
+<g transform="translate(124 70)"><g class="${run?'':'still'}">${MECH}</g>${mg?'<text y="-42" text-anchor="middle" font-size="8" font-weight="700" style="fill:#7ee0b0">AUTO</text>':''}</g>${run?`<g transform="translate(96 ${lift?58:64})">${SPK}</g>`:''}</svg>`}
+let lastKey='';
+function gkey(){return JSON.stringify([S.pq&&S.pq.i,ST.map((_,i)=>sbOn(i)),S.st.map(s=>s&&[s.lv,s.mgr,s.t0!==null]),S.vip.map(v=>v.id),!!S.cur,S.bm,lessonsDone(),Math.floor(Date.now()/1000)%1===0&&boostOn()])}
+function stCard(i){const d=ST[i],s=stS(i);
+  if(!s.lv){const ok=canUnlock(i),prevOpen=i===0||stS(i-1).lv>0;if(!prevOpen&&i>1&&stS(i-2).lv===0)return '';if(!prevOpen&&i>1&&!stS(i-1).lv)return `<div class="stc lock dim"><div class="stl"><b>${d.n}</b><small>Open the station above first</small></div></div>`;
+    const L0=d.les&&LES[d.les];return `<div class="stc lock"><div class="stl"><b>🔒 ${d.n}</b><small>${d.d}</small>${ok?'':`<small class="need">Pass lesson ${lnum(L0)} “${L0.t}” to open it</small>`}</div>${ok?`<button class="btn" data-unl="${i}" ${S.cash>=d.cost?'':'disabled'}>Open · ${fmt(d.cost)}</button>`:unlocked(L0)?`<button class="btn ghost" data-go="${d.les}">Take the lesson</button>`:'<small class="need">Finish earlier lessons first</small>'}</div>`}
+  const run=s.t0!==null,n=buyN(i),c=upCost(i,n),nm=nextMile(s.lv),pm=MILES.filter(m=>m<=s.lv).pop()||0;
+  const pq=S.pq&&S.pq.i===i;return `<div class="stc" data-sti="${i}">${pq?`<button class="pqb" data-pq="${i}" aria-label="Answer a customer question">❓<span>Customer question</span></button>`:''}${sbOn(i)?'<span class="sbt">⚡ 3× speed</span>':''}<button class="stv" data-run="${i}" aria-label="${run?'Speed up':'Start'} ${d.n}">${bayArt(i,run)}<span class="pg"><i id="pg${i}"></i></span><span class="pc">${fmt(perCyc(i))}${s.mgr?` · ${fmt(perCyc(i)/(cyc(i)/1000))}/s`:''}</span>${!run&&!s.mgr?'<span class="tapme2">TAP TO START</span>':''}</button>
+  <div class="stl"><b>${d.n}</b><small>Lv <span class="lvn">${s.lv}</span>${nm?` · next ×2 speed at ${nm}`:' · max speed'}</small><span class="mb"><i style="width:${nm?(s.lv-pm)/(nm-pm)*100:100}%"></i></span>
+  <div class="stb"><button class="btn ubtn" data-up="${i}" ${S.cash>=c?'':'disabled'}>Upgrade ×${n}<small>${fmt(c)}</small></button>${s.mgr?'<span class="tag g">Manager ✓</span>':`<button class="btn ghost ubtn" data-mgr="${i}" ${S.cash>=d.mg?'':'disabled'}>Manager<small>${fmt(d.mg)}</small></button>`}</div></div></div>`}
+function renderGarage(v){
+  const vip=S.vip.map(c=>{const j=JOB[c.j];return `<button class="vip" data-vip="${c.id}"><span class="vs">⭐ VIP</span><span class="tt"><b>${esc(c.nm)} · ${shortV(VEH[c.v])}${c.hard?' <span class="rush">NEW JOB ×1.5</span>':''}</b><small>“${j.say}”</small></span><span class="tag y">Fix it · ${fmt(c.reward)}<br><span id="vt${c.id}"></span></span></button>`}).join('');
+  v.innerHTML=`<div class="topcash"><div><div class="cashbig" id="cb">${fmt(S.cash)}</div><small id="ipsT"></small></div><div class="bm">${[1,10,100,'max'].map(m=>`<button class="sm${S.bm===m?' on':''}" data-bm="${m}">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div></div>
+  ${S.cur?`<button class="vip cur" data-cont><span class="vs">🔧 YOUR BAY</span><span class="tt"><b>${esc(S.cur.nm)}’s ${shortV(VEH[S.cur.v])}</b><small>${JOB[S.cur.j].name} — tap to keep working</small></span><span class="tag y">Continue</span></button>`:''}${vip}
+  <div class="stations">${ST.map((_,i)=>stCard(i)).join('')}</div>
+  <div class="panel"><h3>Grow faster</h3><p>Every Tech school lesson adds <b>+5% income</b> forever, and new stations open when you pass their lesson. Customer questions (❓) give a station 3× speed. You have ${lessonsDone()} lessons · +${lessonsDone()*5}%.</p><div class="row">${ORDER.find(l=>!S.done[l.id])?`<button class="btn" data-go="${ORDER.find(l=>!S.done[l.id]).id}">Next lesson</button>`:''}${due().length?`<button class="btn ghost" data-rev>Review ${due().length}</button>`:''}</div></div>`;
+  lastKey=gkey();
+  anims.push(()=>{const now=Date.now();ST.forEach((_,i)=>{const s=stS(i),e=document.getElementById('pg'+i);if(!e||!s.lv)return;const p=s.t0===null?0:Math.min(1,(now-s.t0)/cyc(i));e.style.width=(cyc(i)<=300&&s.t0!==null?100:p*100)+'%'});
+    shown+= (S.cash-shown)*.25;if(Math.abs(S.cash-shown)<1)shown=S.cash;const cb=$('#cb');if(cb)cb.textContent=fmt(shown);
+    const it=$('#ipsT');if(it)it.textContent=`${fmt(ips())}/sec while you’re away${boostOn()?` · ⚡ ×2 for ${Math.ceil((S.boost-now)/1000)}s`:''}`;
+    S.vip.forEach(c=>{const e=document.getElementById('vt'+c.id);if(e)e.textContent=Math.ceil(Math.max(0,c.arr+c.pat-now)/1000)+'s'})})}
+let shown=0;
+function floatAt(t,x,y){const d=document.createElement('div');d.className='float fixed';d.textContent=t;d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function coinFx(i){if(tab!=='garage'||!play.hidden)return;const e=document.querySelector(`[data-run="${i}"]`);if(!e)return;const r=e.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(cyc(i)>400||Math.random()<.15)floatAt('+'+fmt(perCyc(i)),r.left+r.width/2,r.top+20);if(cyc(i)>600)sfx('coin')}
 
 /* ---------- home ---------- */
 let tab='garage';
-const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-function chips(){
-  $('#cash').textContent=money(S.cash);$('#rep').textContent=`★ ${S.rep.toFixed(1)}`;
-  const today=dayStr(new Date()),yest=dayStr(new Date(Date.now()-864e5)),st=(S.last===today||S.last===yest)?S.streak:0;
-  $('#stk').textContent=st?`${st}-day study streak`:'No study streak yet';
-  $('#gname').textContent=S.name||'Engine Builder Garage';
-}
-function renderHome(){
-  anims=[];chips();
+function chips(){$('#cash').textContent=fmt(S.cash);$('#lvl').textContent=`${fmt(ips())}/s`;$('#rep').textContent=`🔧 ${S.wr||0}`;$('#rep').title='Gold wrenches';
+  $('#mute').textContent=muted?'🔇':'🔊';$('#gname').textContent=S.name||'Engine Builder Garage'}
+function renderHome(){anims=[];chips();checkAch();
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
-  const v=$('#view'),now=Date.now();
-  const row=l=>{const ok=unlocked(l),s=S.done[l.id],un=JOBS.filter(j=>j.cert===l.id).map(j=>j.name);
-    return `<button class="les${s?' done':''}" data-go="${l.id}" ${ok?'':'disabled'}><span class="n">${lnum(l)}</span><span class="tt"><b>${l.t}</b><small>${ok?l.d:'Locked — '+(l.req?'finish “'+LES[l.req].t+'” first':'finish the lesson before it')}${un.length?` · ${s?'Certified':'Unlocks jobs'}: ${un.join(', ')}`:''}</small></span><span class="st">${s?stars(s):ok?'':'🔒'}</span></button>`};
-  if(tab==='garage'){
-    const nx=ORDER.find(l=>!S.done[l.id]),nd=due().length;
-    const lot=S.lot.map(c=>{const j=JOB[c.j];return `<button class="item" data-car="${c.id}"><span class="tt"><b>${esc(c.nm)} · ${shortV(VEH[c.v])}</b><small>${c.st==='new'?'“'+j.say+'”':c.st==='diag'?'Diagnosed: '+j.a+' — repair plan next':'Ready for a bay · '+j.a}</small></span><span class="tag ${c.st==='new'?'':c.st==='diag'?'y':'g'}">${c.st==='new'?'Diagnose':c.st==='diag'?'Plan repair':'Send to bay'}</span></button>`}).join('')||'<div class="empty">No one waiting yet — a customer will pull in soon.</div>';
-    const bays=S.bays.slice(0,bayCount()).map((b,i)=>{if(!b)return `<div class="item"><span class="tt"><b>Bay ${i+1}</b><small>Empty</small></span><span class="tag n">Free</span></div>`;
-      const done=now>=b.start+b.dur;return `<button class="item" data-bay="${i}" ${done&&!b.auto?'':'disabled'}><span class="tt"><b>Bay ${i+1} · ${esc(b.car.nm)}’s ${shortV(VEH[b.car.v])}</b><small>${JOB[b.car.j].name}${b.auto?' · your crew':''}</small></span><span class="tag ${done?'g':'n'}">${done?(b.auto?'Finishing':'Collect '+money(b.pay)):Math.ceil((b.start+b.dur-now)/1000)+'s'}</span></button>`}).join('');
-    v.innerHTML=scene()+`<div class="cols"><div><h3>Waiting customers</h3>${lot}</div><div><h3>Bays</h3>${bays}
-      <div class="panel" style="margin-top:12px"><h3>Get certified</h3><p>${nx?`Next lesson: <b>${lnum(nx)} ${nx.t}</b>. Each certification unlocks new kinds of jobs that pay more.`:'You’ve finished every lesson. Every job type is unlocked.'}</p><div class="row">${nx?`<button class="btn" data-go="${nx.id}">Go to class</button>`:''}${nd?`<button class="btn ghost" data-rev>Review ${nd} (+$5 each)</button>`:''}</div></div></div></div>`;
-  }
-  else if(tab==='school')v.innerHTML=WORLDS.map((w,i)=>`<div class="world"><h3><span>World ${i+1}</span> · ${w.t}</h3><p>${w.s}</p><div class="lessons">${w.L.map(row).join('')}</div></div>`).join('')+`<div class="world"><h3>Case studies</h3><p>Walk-throughs of classic real-world failures. Each opens after the lesson it builds on.</p><div class="lessons">${BAY.map(row).join('')}</div></div>`;
-  else if(tab==='shop')v.innerHTML=`<div class="world"><h3>Shop upgrades</h3><p>You have ${money(S.cash)} and have finished ${S.jobs} jobs.</p><div class="ups">${UP.map(u=>{const own=S.up[u.id],lock=u.req&&!S.up[u.req];
-      return `<div class="up"><b>${u.n}</b><p>${u.d}</p><button class="btn${own?' ghost':''}" data-buy="${u.id}" ${own||lock||S.cash<u.c?'disabled':''}>${own?'Owned':lock?'Needs '+UPN[u.req]:'Buy · '+money(u.c)}</button></div>`}).join('')}</div></div>
-    <div class="panel"><h3>Garage name</h3><p>Shown on the sign over your bays.</p><input class="nm" id="gn" maxlength="26" value="${esc(S.name||'')}" placeholder="Engine Builder Garage"></div>
-    <div class="panel"><h3>Vehicles</h3><p>Ask Claude to load a specific vehicle, like a 2011 F-150, to add its engine, drivetrain and systems to Tech school and its common failures to your customer list.</p></div>
-    <div class="panel"><h3>Start over</h3><p>Clears your garage, money, certifications and review deck on this device.</p><button class="btn ghost" id="reset">Reset everything</button></div>`;
-  else{const nd=due().length,nl=Object.keys(S.srs).length,dn=Object.keys(S.done).length;
-    v.innerHTML=`<div class="panel"><h3>Due for review</h3><div class="big">${nd}</div><p>Questions you miss come back right away. Ones you get right come back after 1, 3, 7 and then 16 days. Each correct answer pays $5.</p><button class="btn" data-rev ${nd?'':'disabled'}>${nd?'Start review':'Nothing due right now'}</button></div>
-    <div class="panel"><h3>Mixed practice</h3><p>Ten random questions from lessons you’ve finished. ${nl} questions in your deck so far.</p><button class="btn ghost" data-mix ${dn?'':'disabled'}>${dn?'Practice 10':'Finish a lesson first'}</button></div>`}
-}
-$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderHome()}};
+  const v=$('#view');
+  const row=l=>{const ok=unlocked(l),s=S.done[l.id];return `<button class="les${s?' done':''}" data-go="${l.id}" ${ok?'':'disabled'}><span class="n">${lnum(l)}</span><span class="tt"><b>${l.t}</b><small>${ok?l.d:'Locked — '+(l.req?'finish “'+LES[l.req].t+'” first':'finish the lesson before it')}</small></span><span class="st">${s?stars(s):ok?'':'🔒'}</span></button>`};
+  if(tab==='garage')renderGarage(v);
+  else if(tab==='school')v.innerHTML=`<details class="panel fsheet"><summary><b>📐 Formula sheet</b></summary>${Object.values(CARDS).filter(c=>c.f).filter((c,i,a)=>a.findIndex(x=>x.f===c.f)===i).map(c=>`<div class="frow"><b>${c.f}</b><small>${c.h}</small><small class="fl">Lesson ${lnum(LES[c.les])} · ${LES[c.les].t}</small></div>`).join('')}</details><div class="panel"><h3>Tech school</h3><p>Each lesson you finish pays out, adds +5% to all income forever, and counts toward opening new stations. Lessons also unlock new kinds of VIP jobs.</p></div>`+WORLDS.map((w,i)=>`<div class="world"><h3><span>World ${i+1}</span> · ${w.t}</h3><p>${w.s}</p><div class="lessons">${w.L.map(row).join('')}</div></div>`).join('')+`<div class="world"><h3>Case studies</h3><p>Walk-throughs of classic real-world failures.</p><div class="lessons">${BAY.map(row).join('')}</div></div>`;
+  else if(tab==='review'){const nd=due().length,dn=lessonsDone();v.innerHTML=`<div class="panel"><h3>Due for review</h3><div class="big">${nd}</div><p>Questions you miss come back right away; ones you get right come back after 1, 3, 7 and 16 days. Each correct answer pays 20 seconds of income.</p><button class="btn" data-rev ${nd?'':'disabled'}>${nd?'Start review':'Nothing due right now'}</button></div><div class="panel"><h3>Mixed practice</h3><p>Ten random questions from lessons you’ve finished.</p><button class="btn ghost" data-mix ${dn?'':'disabled'}>${dn?'Practice 10':'Finish a lesson first'}</button></div>`}
+  else{const g=wrGain();v.innerHTML=`<div class="panel"><h3>Franchise</h3><p>Sell this shop to open a franchise. You start over with $0, but earn <b>gold wrenches</b>: each one adds +2% to all income, forever. Lessons and achievements carry over.</p><p>You have <b>${S.wr||0}</b> 🔧 (+${(S.wr||0)*2}%). Franchising now earns <b>${g}</b> more.</p><button class="btn" id="fran" ${g>=5?'':'disabled'}>${g>=5?`Franchise for ${g} 🔧`:'Earn more this run first'}</button></div>
+  <div class="world"><h3>Achievements · ${achN()}/${ACH.length}</h3><p>Each one adds +1% to all income.</p><div class="ups">${ACH.map(([id,n,d])=>`<div class="up${S.ach[id]?' got':''}"><b>${S.ach[id]?'🏆':'🔒'} ${n}</b><p>${d}</p></div>`).join('')}</div></div>
+  <div class="panel"><h3>Garage name</h3><input class="nm" id="gn" maxlength="24" value="${esc(S.name||'')}" placeholder="Engine Builder Garage"></div>
+  <div class="panel"><h3>Start over</h3><p>Clears everything on this device, including lessons.</p><button class="btn ghost" id="reset">Reset everything</button></div>`}}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){sfx('click');tab=b.dataset.tab;renderHome();scrollTo(0,0)}};
+$('#mute').onclick=()=>{muted=!muted;try{localStorage.setItem('eb-mute',muted?'1':'0')}catch(e){}chips();sfx('click')};
+$('#gold').onclick=tapGold;
 document.addEventListener('input',e=>{if(e.target.id==='gn'){S.name=e.target.value.trim();save();chips()}});
 document.addEventListener('click',e=>{
   if(!play.hidden&&!e.target.closest('#play'))return;
-  const g=e.target.closest('[data-go]');if(g&&!g.disabled){const l=LES[g.dataset.go];openSet(l.cards,{les:l});return}
+  const g=e.target.closest('[data-go]');if(g&&!g.disabled){sfx('click');const l=LES[g.dataset.go];openSet(l.cards,{les:l});return}
   if(e.target.closest('[data-rev]')){const ids=shuffle(due()).slice(0,15);if(ids.length)openSet(ids.map(i=>CARDS[i]),{rev:'Review'});return}
   if(e.target.closest('[data-mix]')){const p0=Object.values(CARDS).filter(c=>S.done[c.les]);openSet(shuffle(p0).slice(0,10),{rev:'Practice'});return}
-  const cb=e.target.closest('[data-car]');if(cb&&play.hidden){const c=S.lot.find(x=>x.id===+cb.dataset.car);if(c)openJob(c);return}
-  const bb=e.target.closest('[data-bay]');if(bb&&play.hidden){collect(+bb.dataset.bay);return}
-  const by=e.target.closest('[data-buy]');if(by){const u=UP.find(x=>x.id===by.dataset.buy);if(u&&!S.up[u.id]&&S.cash>=u.c){S.cash-=u.c;S.up[u.id]=1;tick(Date.now());save();toast(`Bought: ${u.n}`);renderHome()}return}
-  if(e.target.id==='reset'){if(e.target.dataset.sure){S=FRESH();save();renderHome()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to confirm'}}
+  const r=e.target.closest('[data-run]');if(r){const i=+r.dataset.run,s=stS(i);if(s.t0===null){s.t0=Date.now();sfx('engine')}else{s.t0-=cyc(i)*.12;sfx('ratchet')}r.classList.remove('tapb');void r.offsetWidth;r.classList.add('tapb');if(gkey()!==lastKey)renderHome();return}
+  const u=e.target.closest('[data-up]');if(u){const i=+u.dataset.up,n=buyN(i),c=upCost(i,n);if(S.cash>=c){const m0=mileK(stS(i).lv);S.cash-=c;stS(i).lv+=n;sfx('coin');if(mileK(stS(i).lv)>m0){sfx('level');toast(`${ST[i].n} hit level ${stS(i).lv}: double speed!`)}save();renderHome()}return}
+  const m=e.target.closest('[data-mgr]');if(m){const i=+m.dataset.mgr;if(S.cash>=ST[i].mg){S.cash-=ST[i].mg;stS(i).mgr=true;if(stS(i).t0===null)stS(i).t0=Date.now();sfx('level');toast(`Manager hired: ${ST[i].n} runs itself now`);save();renderHome()}return}
+  const ul=e.target.closest('[data-unl]');if(ul){const i=+ul.dataset.unl;if(!canUnlock(i)){tab='school';renderHome();return}if(S.cash>=ST[i].cost){S.cash-=ST[i].cost;stS(i).lv=1;sfx('level');toast(`${ST[i].n} is open!`);save();renderHome()}return}
+  const b=e.target.closest('[data-bm]');if(b){S.bm=b.dataset.bm==='max'?'max':+b.dataset.bm;sfx('click');renderHome();return}
+  const pqb=e.target.closest('[data-pq]');if(pqb){const i=+pqb.dataset.pq;S.pq=null;const doneIds=Object.keys(S.done);let pool=Object.values(CARDS).filter(c=>(c.t==='quiz'||c.t==='calc')&&S.done[c.les]);if(!pool.length)pool=Object.values(CARDS).filter(c=>(c.t==='quiz'||c.t==='calc')&&c.les===ORDER[0].id);const d=pool.filter(c=>S.srs[c.id]&&S.srs[c.id].d<=Date.now()),fresh=pool.filter(c=>!S.srs[c.id]),pk=(d.length?d:fresh.length&&Math.random()<.6?fresh:pool);sfx('click');openSet([pk[Math.floor(Math.random()*pk.length)]],{pop:i});return}
+  const vp=e.target.closest('[data-vip]');if(vp){const c=S.vip.find(x=>x.id===+vp.dataset.vip);if(c){sfx('click');bringIn(c)}return}
+  if(e.target.closest('[data-cont]')){openBay();return}
+  if(e.target.id==='fran'){const g=wrGain();if(g>=5){if(e.target.dataset.sure){S.wr=(S.wr||0)+g;S.fr=(S.fr||0)+1;S.cash=0;S.life=0;S.st=[{lv:1,mgr:false,t0:null}];S.vip=[];S.cur=null;S.boost=0;shown=0;save();sfx('level');toast(`New franchise open! +${g} 🔧`);renderHome()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to confirm'}}return}
+  if(e.target.id==='reset'){if(e.target.dataset.sure){S=FRESH();shown=0;save();renderHome()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to confirm'}}
 });
+const L$=()=>S._led||(S._led={rev:0,parts:0,loss:0});
+const rep=()=>{},UPN={scan:'Scan tool',boostkit:'Boost leak tester',scope:'Borescope',smoke:'Smoke machine'},shortV=v=>v.n.split(' ').slice(0,2).join(' ');
+/* ---------- engine bay (teardown) ---------- */
+const SYM={coil:['rough','It shakes and stumbles at idle — one cylinder sounds dead.'],plugs:['rough','It idles a little lumpy and stumbles when you blip the throttle.'],carbon:['rough','Rough and shaky for the first few seconds, then it smooths out.'],vct:['rough','The idle hunts up and down and runs rough.'],vac:['hiss','You hear a hiss from under the engine cover, and the idle is uneven.'],boost:['ok','Idles fine. This one only shows up under boost — the clipboard tests will tell you more.'],tsclosed:['steam','The temperature climbs fast and the radiator starts to steam.'],fan:['steam','It heats up at idle and the radiator fan never kicks on.'],tsopen:['ok','Runs smooth, but the temperature gauge barely moves.'],chain:['rattle','A loud rattle from the front of the engine for a couple of seconds, then it quiets down.'],maf:['ok','Idles okay. It hesitates when you snap the throttle.'],filter:['ok','Runs fine — it just sounds a little breathless when you rev it.'],oil:['ok','Runs fine. It’s just due for service.']};
+function startEngine(){const {car,j,w}=P;if(Object.keys(w.rm).length){sfx('bad');return tip('Put everything back on before you start it.',true)}
+  if(P.busy)return;P.busy=true;const fixed=w.F.every(f=>CLEAN[f]?w.cl[f]:w.nw[f]),[k,t]=fixed?['ok','Purrs like new. Sounds fixed — take it for a test drive.']:SYM[car.j],eg=$('#eng'),fx=$('#fx');
+  sfx('crank');eg.classList.add(k==='rough'?'rough':'idle');tip('🔑 Engine running…');
+  const puff=(x,y,c,n)=>{for(let i=0;i<n;i++)fx.insertAdjacentHTML('beforeend',`<circle class="puff" cx="${x+(i%3-1)*8}" cy="${y}" r="${5+i%3*2}" fill="${c}" style="animation-delay:${i*.25}s"/>`)};
+  if(k==='hiss')puff(180,84,'#e8f2ff',8);if(k==='steam')setTimeout(()=>{puff(180,300,'#e8f2ff',12)},900);if(k==='rattle')fx.insertAdjacentHTML('beforeend','<text class="rat" x="180" y="200" text-anchor="middle" font-size="16" font-weight="700" style="fill:#ffd23f">♪ RATTLE ♪</text>');
+  sfx(k==='rough'?'rough':'idle');
+  setTimeout(()=>{eg.classList.remove('rough','idle');fx.innerHTML='';P.busy=false;tip(`<b>What you notice:</b> ${t}`,!fixed&&k!=='ok')},3200)}
+function driveScene(ok,cb){const s=pb.querySelector('.sheet');s.hidden=false;s.onclick=null;P.busy=true;
+  s.innerHTML=`<div class="sh"><h3>Test drive</h3><svg viewBox="0 0 320 150" class="bench"><rect width="320" height="150" fill="#16293d"/><rect y="90" width="320" height="50" fill="#22303d"/><line class="road" x1="0" y1="115" x2="320" y2="115" stroke="#e8e2cf" stroke-width="3" stroke-dasharray="18 14"/>
+  <g class="tcar" transform="translate(40 76)"><g class="tci">${carSVG(P.car.v)}</g></g><g class="tfx"></g><text class="spd" x="300" y="30" text-anchor="end" font-size="22" font-weight="700" style="fill:#ffd23f">0 mph</text><text class="stamp" x="160" y="62" text-anchor="middle" font-size="30" font-weight="700" opacity="0"></text></svg></div>`;
+  const car=s.querySelector('.tcar'),ci=s.querySelector('.tci'),road=s.querySelector('.road'),spd=s.querySelector('.spd'),st=s.querySelector('.stamp'),tf=s.querySelector('.tfx');let t=0,v=0,off=0,x=40,end=false;sfx('crank');
+  anims.push(dt=>{if(end)return;t+=dt;const fail=!ok&&t>1300;
+    v=fail?Math.max(8,v-dt*.04):Math.min(65,v+dt*.035);off-=v*dt*.012;road.style.strokeDashoffset=off;spd.textContent=Math.round(v)+' mph';
+    if(fail&&!ci.classList.contains('rough')){ci.classList.add('rough');sfx('rough');tf.innerHTML=[0,1,2,3].map(i=>`<circle class="puff" cx="36" cy="96" r="${6+i*2}" fill="#9aa6b2" style="animation-delay:${i*.2}s"/>`).join('')}
+    if(ok&&t>1800){x+=dt*.25;car.setAttribute('transform',`translate(${x} 76)`)}
+    if(t>2600){end=true;st.textContent=ok?'FIXED ✓':'STILL BROKEN';st.style.fill=ok?'#7ee0b0':'#ff7a7a';st.setAttribute('opacity',1);st.classList.add('stmp');sfx(ok?'good':'bad');setTimeout(()=>{closeSheet();cb()},900)}})}
 
-/* ---------- repair jobs ---------- */
-function openJob(c){P={mode:'job',car:c,j:JOB[c.j],run:{}};play.hidden=false;document.body.style.overflow='hidden';
-  if(c.st==='ready'){play.hidden=true;document.body.style.overflow='';if(sendToBay(c)){toast(`${c.nm}’s ${shortV(VEH[c.v])} is in a bay`)}else toast('All bays are busy — collect a finished car or buy another bay');P=null;renderHome();return}
-  c.st==='diag'?jobSteps():jobTicket()}
-function jobTicket(){
-  const {car,j}=P,v=VEH[car.v];bar.style.width='10%';fb.textContent='';
-  pb.innerHTML=`<div class="kind">Repair order #${car.id}</div><h2>${j.name}</h2><div class="ticket"><div><b>Customer:</b> ${esc(car.nm)}</div><div><b>Vehicle:</b> ${v.n}</div><div><b>Says:</b> “${j.say}”</div><ul>${j.clues.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-  <h3 class="sub">Run tests</h3><div class="opts">${j.tests.map((t,i)=>{const need=t.tool&&!S.up[t.tool];return `<button class="opt" data-t="${i}" ${need?'disabled':''}><b>${t.n}</b><small class="${P.run[i]?'res':''}">${need?'Needs a '+UPN[t.tool].toLowerCase()+' (Shop)':P.run[i]?t.r:'Tap to run'}</small></button>`}).join('')}</div>`;
-  pb.querySelector('.opts').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled||P.run[b.dataset.t])return;P.run[b.dataset.t]=1;const y=pb.scrollTop;jobTicket();pb.scrollTop=y};
-  pg.disabled=false;pg.textContent='Make the call';P.go=jobDiag;
+const PT={cover:['Engine cover',0,null,1],pcv:['PCV hose',25,'hoses',1],manifold:['Intake manifold',0,null,1],valves:['Intake valves',40,'heavy',1],abox:['Airbox lid',0,null,1],filter:['Air filter',20,'filters',1],maf:['MAF sensor',15,'sensors',0],icpipe:['Intercooler coupler',60,'hoses',1],belt:['Serpentine belt',45,'hoses',1],fan:['Radiator fan',180,'cooling',0],tcover:['Timing cover',0,null,1],chain:['Timing chain kit',650,'heavy',1],vct1:['VCT solenoid, bank 1',70,'sensors',0],vct2:['VCT solenoid, bank 2',70,'sensors',0],tstat:['Thermostat',35,'cooling',0],uhose:['Upper radiator hose',40,'cooling',1],coolant:['Coolant',15,'cooling',1],oil:['Engine oil',25,'fluids',1],oilf:['Oil filter',10,'fluids',1]};
+for(let i=1;i<=6;i++){PT['c'+i]=['Coil '+i,70,'ignition',0];PT['p'+i]=['Spark plug '+i,15,'ignition',1]}
+const COV={cover:['c1','c2','c3','c4','c5','c6','pcv'],pcv:['manifold'],manifold:['valves'],abox:['filter'],belt:['tcover'],fan:['tcover'],oil:['oilf','tcover'],tcover:['chain'],coolant:['tstat'],uhose:['tstat']};
+for(let i=1;i<=6;i++)COV['c'+i]=['p'+i];
+const FLUID={oil:1,coolant:1},INPLACE={valves:1},CLEAN={maf:1,valves:1};
+const LEARN={cover:'Plastic trim. It hides the coils and intake, so it comes off first.',pcv:'Carries crankcase vapor into the intake. A crack lets in air the MAF never measured.',manifold:'Splits incoming air between the cylinders’ intake ports.',valves:'With direct injection, no fuel washes these, so carbon bakes on.',abox:'Holds the engine air filter.',filter:'Catches dirt before air reaches the MAF and the turbos.',maf:'Measures the mass of incoming air. A dirty sensor under-reports it, so the engine runs lean.',icpipe:'Rubber coupler on the boost pipe between the intercooler and the throttle.',belt:'Drives the alternator and pumps. It has to come off to reach the front cover.',fan:'Pulls air through the radiator when the car isn’t moving.',tcover:'Seals the front of the engine and hides the timing chains.',chain:'Links the crank and cams at 2:1. Worn links make it longer, so the cams lag.',vct1:'Steers oil into the bank 1 cam phaser to advance or retard the cam.',vct2:'Steers oil into the bank 2 cam phaser.',tstat:'A wax-pellet valve that opens around 195°F.',uhose:'Carries hot coolant from the thermostat to the radiator.',coolant:'Drain it before opening the thermostat housing.',oil:'Drain it before the oil filter or the front cover come off.',oilf:'Traps grit in the oil. Swap it every oil change.'};
+for(let i=1;i<=6;i++){LEARN['c'+i]=`Coil-on-plug: each cylinder has its own coil. Cylinder ${i} is on ${i<4?'bank 1 (passenger side)':'bank 2 (driver side)'}, ${['front','middle','rear'][(i-1)%3]}.`;LEARN['p'+i]='Sits deep in the head under its coil. The gap widens as it wears.'}
+const SEEN={filter:'Gray and packed with dirt.',pcv:'Cracked along a bend — it hisses at idle.',icpipe:'Split along the seam.',valves:'Crusted in black carbon.',chain:'Slack, with chewed-up guides.',oil:'Dark, and right at the low mark.',oilf:'Old filter, way past its interval.',uhose:'Swollen and soft.',belt:'Glazed and cracked.'};
+for(let i=1;i<=6;i++)SEEN['p'+i]='Gap worn wide, electrode rounded off.';
+const FAULTS={oil:['oil','oilf'],filter:['filter'],tsopen:['tstat'],tsclosed:['tstat'],fan:['fan'],coil:['c#'],plugs:['p1','p2','p3','p4','p5','p6'],vac:['pcv'],maf:['maf'],boost:['icpipe'],carbon:['valves'],vct:['vct1'],chain:['chain']};
+const faultsOf=c=>FAULTS[c.j].map(f=>f.replace('#',c.cyl||3));
+const testsOf=c=>JOB[c.j].tests.map(t=>({...t,n:t.n.replace(/#/g,c.cyl||3).replace(/%/g,c.alt||1),r:t.r.replace(/#/g,c.cyl||3).replace(/%/g,c.alt||1)}));
+const CP={1:[110,186],2:[110,146],3:[110,106],4:[250,186],5:[250,146],6:[250,106]};
+const CTR={cover:[180,140],manifold:[180,142],pcv:[180,96],valves:[180,145],abox:[40,69],filter:[40,69],maf:[40,140],icpipe:[330,180],belt:[150,236],fan:[180,281],tcover:[180,228],chain:[180,228],vct1:[100,214],vct2:[260,214],tstat:[300,205],uhose:[303,256],coolant:[290,312],oil:[74,58],oilf:[40,240]};
+for(let i=1;i<=6;i++){CTR['c'+i]=CP[i];CTR['p'+i]=CP[i]}
+const ORDERP=['chain','valves','p1','p2','p3','p4','p5','p6','manifold','pcv','c1','c2','c3','c4','c5','c6','cover','tcover','belt','fan','vct1','vct2','tstat','uhose','coolant','oil','oilf','filter','abox','maf','icpipe'];
+const bolt=(x,y)=>`<circle cx="${x}" cy="${y}" r="3" fill="#c5ccd3" stroke="#5c6b78"/>`;
+function partSVG(id,w,insp){const nw=w.nw[id],fl=w.seen[id]&&w.F.includes(id)&&!nw&&!w.cl[id],ns=nw?' stroke="#7ee0b0" stroke-width="2.5"':'';
+  if(/^c\d$/.test(id)){const [x,y]=CP[id[1]];return `<rect x="${x-15}" y="${y-10}" width="30" height="20" rx="5" fill="#20262d"${ns||' stroke="#9fb0c0"'}/><rect x="${x+9}" y="${y-5}" width="9" height="10" rx="2" fill="#ff6b3d"/><rect x="${x-10}" y="${y-6}" width="14" height="3" rx="1.5" fill="#fff" opacity=".12"/>${insp?`<text x="${x-4}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="700" style="fill:#ffd23f">${id[1]}</text>`:''}`}
+  if(/^p\d$/.test(id)){const [x,y]=CP[id[1]];return `<circle cx="${x}" cy="${y}" r="10" fill="#0c1016" stroke="#6f8296"/><circle cx="${x}" cy="${y}" r="5.5" fill="${nw?'#ffffff':'#e8e2cf'}"${nw?' stroke="#7ee0b0" stroke-width="2"':''}/><circle cx="${x}" cy="${y}" r="1.8" fill="#6f8296"/>${insp&&w.rm['c'+id[1]]?`<text x="${x}" y="${y-13}" text-anchor="middle" font-size="11" font-weight="700" style="fill:#ffd23f">${id[1]}</text>`:''}`}
+  switch(id){
+   case 'cover':return `<rect x="80" y="76" width="200" height="126" rx="22" fill="#3b4652"${ns||' stroke="#9fb0c0"'} stroke-width="2"/><rect x="94" y="88" width="172" height="18" rx="9" fill="#fff" opacity=".08"/><text x="180" y="146" text-anchor="middle" font-size="14" font-weight="700" letter-spacing="2" style="fill:#9fb0c0">V6 TWIN TURBO</text>${bolt(92,88)+bolt(268,88)+bolt(92,190)+bolt(268,190)}`;
+   case 'manifold':return `<rect x="150" y="86" width="60" height="114" rx="9" fill="#4a5560" stroke="#9fb0c0"/>${[110,145,180].map(y=>`<rect x="156" y="${y-6}" width="48" height="12" rx="6" fill="#3a434c"/>`).join('')}${bolt(156,92)+bolt(204,92)+bolt(156,194)+bolt(204,194)}`;
+   case 'pcv':return `<path d="M152,98 C165,86 195,110 208,96" stroke="transparent" stroke-width="20" fill="none"/><path d="M152,98 C165,86 195,110 208,96" stroke="${nw?'#2a3a2a':'#15191e'}" stroke-width="7" fill="none" stroke-linecap="round"/>${fl?'<path d="M176,93 l4,6 l3,-5" stroke="#ff7a7a" stroke-width="2" fill="none"/>':''}`;
+   case 'valves':{const cl=w.cl.valves;return [[165,110],[195,110],[165,145],[195,145],[165,180],[195,180]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#0c1016"/><circle cx="${x}" cy="${y}" r="6" fill="${cl?'#b8c2cc':'#2b2620'}"${cl?' stroke="#7ee0b0" stroke-width="1.5"':''}/>`).join('')+'<rect x="150" y="90" width="60" height="105" fill="transparent"/>'}
+   case 'abox':return `<rect x="12" y="32" width="56" height="74" rx="7" fill="#2d343c"${ns||' stroke="#9fb0c0"'} stroke-width="1.5"/><text x="40" y="74" text-anchor="middle" font-size="9" style="fill:#9fb0c0">AIR BOX</text>${bolt(16,36)+bolt(64,36)+bolt(16,102)+bolt(64,102)}`;
+   case 'filter':return `<rect x="16" y="36" width="48" height="66" rx="4" fill="${nw?'#f6edd2':'#8a7a5c'}"${ns}/>${Array.from({length:7},(_,i)=>`<line x1="${20+i*6.5}" y1="40" x2="${20+i*6.5}" y2="98" stroke="#000" opacity=".2"/>`).join('')}`;
+   case 'maf':return `<rect x="30" y="126" width="20" height="28" rx="4" fill="${w.cl.maf?'#3a4a56':'#2b3036'}"${w.cl.maf?' stroke="#7ee0b0" stroke-width="2"':' stroke="#9fb0c0"'}/><rect x="36" y="120" width="8" height="8" rx="2" fill="#ff6b3d"/><text x="40" y="144" text-anchor="middle" font-size="7" style="fill:#9fb0c0">MAF</text>`;
+   case 'icpipe':return `<rect x="321" y="166" width="18" height="28" rx="4" fill="#1a1d21"${ns||' stroke="#6f8296"'}/>${fl?'<path d="M326,172 l8,8 l-6,8" stroke="#ff7a7a" stroke-width="2" fill="none"/>':''}`;
+   case 'belt':return `<path d="M138,236 A12,12 0 1 1 162,236 L218,232 A8,8 0 1 1 214,247 L140,247 Z" fill="none" stroke="transparent" stroke-width="14"/><path d="M128,240 A13,13 0 0 1 154,236 L208,229 A9,9 0 0 1 222,244 L152,252 A13,13 0 0 1 128,240 Z" fill="none" stroke="${nw?'#2a3a2a':'#15191e'}" stroke-width="5"/>`;
+   case 'fan':return `<rect x="120" y="262" width="120" height="38" rx="8" fill="#22282f"${ns||' stroke="#6f8296"'}/><circle cx="180" cy="281" r="16" fill="#1a1d21" stroke="#6f8296"/><path d="M180,267 V295 M166,281 H194 M170,271 L190,291 M170,291 L190,271" stroke="#6f8296" stroke-width="3"/>`;
+   case 'tcover':return `<rect x="110" y="205" width="140" height="46" rx="12" fill="#59646f"${ns||' stroke="#9fb0c0"'} stroke-width="1.5"/>${bolt(118,212)+bolt(242,212)+bolt(118,244)+bolt(242,244)+bolt(180,210)}<circle cx="141" cy="236" r="12" fill="#3a434c" stroke="#9fb0c0"/><circle cx="215" cy="238" r="8" fill="#3a434c" stroke="#9fb0c0"/>`;
+   case 'chain':return `<rect x="112" y="206" width="136" height="44" rx="10" fill="#0c1016"/><path d="M180,244 L124,214 A7,7 0 0 1 136,210 L182,236 M180,244 L236,214 A7,7 0 0 0 224,210 L178,236" fill="none" stroke="${nw?'#e8f7ee':fl?'#b0a08a':'#cfd6dd'}" stroke-width="4" stroke-dasharray="3 2"/><circle cx="180" cy="242" r="6" fill="#59646f"/><circle cx="130" cy="212" r="8" fill="#59646f"/><circle cx="230" cy="212" r="8" fill="#59646f"/>`;
+   case 'vct1':case 'vct2':{const x=id==='vct1'?100:260;return `<circle cx="${x}" cy="214" r="8" fill="#2b3036"${ns||' stroke="#9fb0c0"'}/><rect x="${x-3}" y="221" width="6" height="7" fill="#ff6b3d"/>`}
+   case 'tstat':return `<circle cx="300" cy="205" r="11" fill="#7a8792"${ns||' stroke="#cfe3f7"'}/>${bolt(293,199)+bolt(307,211)}`;
+   case 'uhose':return `<path d="M300,214 C318,240 288,272 303,302" fill="none" stroke="transparent" stroke-width="20"/><path d="M300,214 C318,240 288,272 303,302" fill="none" stroke="${nw?'#2a3a2a':'#15191e'}" stroke-width="9" stroke-linecap="round"/>`;
+   case 'coolant':return `<circle cx="290" cy="312" r="10" fill="#7ee0b0" stroke="#1d5a3d" stroke-width="2"/><text x="290" y="316" text-anchor="middle" font-size="9" font-weight="700" style="fill:#0d3322">H₂O</text>`;
+   case 'oil':return `<circle cx="74" cy="58" r="10" fill="#ffd23f" stroke="#7a5d00" stroke-width="2"/><text x="74" y="62" text-anchor="middle" font-size="9" font-weight="700" style="fill:#4a3800">OIL</text>`;
+   case 'oilf':return `<circle cx="40" cy="240" r="14" fill="${nw?'#3d86de':'#24508a'}"${ns||' stroke="#9fb0c0"'}/><circle cx="40" cy="240" r="5" fill="#0c1016"/>`;
+  }return ''}
+function ghostSVG(id){if(/^[cp]\d$/.test(id)||INPLACE[id])return '';const [x,y]=CTR[id];return `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#ffd23f" stroke-dasharray="2 2" opacity=".6"/>`}
+function engineSVG(w,insp){
+  let h=`<svg viewBox="0 0 360 340" class="bay" id="bay" role="img" aria-label="Top view of the engine bay. Front of the car is at the bottom.">
+<rect width="360" height="340" rx="12" fill="#0b141e"/><rect x="0" y="0" width="360" height="26" fill="#121d29"/><text x="180" y="17" text-anchor="middle" font-size="9" style="fill:#6f8296">FIREWALL</text>
+<rect x="0" y="26" width="10" height="300" fill="#1b2a3a"/><rect x="350" y="26" width="10" height="300" fill="#1b2a3a"/>
+<text x="20" y="338" font-size="9" style="fill:#6f8296">◂ PASSENGER SIDE</text><text x="340" y="338" text-anchor="end" font-size="9" style="fill:#6f8296">DRIVER SIDE ▸</text><text x="180" y="338" text-anchor="middle" font-size="9" style="fill:#6f8296">FRONT ▾</text>
+<rect x="40" y="304" width="280" height="24" rx="4" fill="#1e2a36" stroke="#3a4a5a"/>${Array.from({length:22},(_,i)=>`<line x1="${48+i*12.5}" y1="306" x2="${48+i*12.5}" y2="326" stroke="#3a4a5a"/>`).join('')}
+<rect x="66" y="66" width="88" height="142" rx="12" fill="#2a333c" stroke="#4a5866"/><rect x="206" y="66" width="88" height="142" rx="12" fill="#2a333c" stroke="#4a5866"/><rect x="150" y="80" width="60" height="124" fill="#1f262d"/>
+<text x="110" y="62" text-anchor="middle" font-size="8" style="fill:#6f8296">BANK 1</text><text x="250" y="62" text-anchor="middle" font-size="8" style="fill:#6f8296">BANK 2</text>
+<path d="M40,106 V178 Q40,196 62,196" fill="none" stroke="#2b3036" stroke-width="14"/><circle cx="70" cy="200" r="12" fill="#3a434c" stroke="#6f8296"/><circle cx="292" cy="236" r="12" fill="#3a434c" stroke="#6f8296"/>
+<path d="M330,300 V60 Q330,44 312,44 H214" fill="none" stroke="#2b3036" stroke-width="12"/><rect x="190" y="36" width="26" height="18" rx="4" fill="#4a5560" stroke="#9fb0c0"/><text x="203" y="32" text-anchor="middle" font-size="7" style="fill:#6f8296">THROTTLE</text>
+<g id="eng"><path d="M56,118 v44" stroke="#ffd23f" stroke-width="2"/><circle cx="56" cy="114" r="5" fill="none" stroke="#ffd23f" stroke-width="2"/><g class="pt" data-pt="dip"><rect x="46" y="104" width="20" height="62" fill="transparent"/></g>`;
+  for(const id of ORDERP){if(w.rm[id]){h+=ghostSVG(id);continue}h+=`<g class="pt" data-pt="${id}">${partSVG(id,w,insp)}</g>`}
+  return h+'</g><g id="fx"></g></svg>'}
+const blockers=(w,id)=>Object.keys(COV).filter(p=>COV[p].includes(id)&&!w.rm[p]);
+const missingUnder=(w,id)=>(COV[id]||[]).filter(p=>w.rm[p]);
+function newW(c){return {rm:{},nw:{},cl:{},seen:{},cond:{},run:{},F:faultsOf(c),fails:0,wasted:0,lr:{}}}
+
+function openBay(){const c=S.cur;if(!c)return;c.w=c.w||newW(c);
+  P={mode:'bay',car:c,j:JOB[c.j],w:c.w,tool:'wrench',busy:false,tmiss:0};play.hidden=false;document.body.style.overflow='hidden';bayRender()}
+function bringIn(c){if(S.cur){openBay();toast('Finish the car in your bay first');return}S.vip=S.vip.filter(x=>x.id!==c.id);c.w=newW(c);c.inAt=Date.now();S.cur=c;save();sfx('engine');openBay()}
+const parOf=j=>Math.round(j.time*3+30),fmtT=t=>`${Math.floor(t/60)}:${String(Math.floor(t)%60).padStart(2,'0')}`;
+function rushLeft(){const c=P.car;return c.rush?Math.max(0,c.inAt+180000-Date.now()):0}
+function bayRender(){
+  const {car,j,w}=P,v=VEH[car.v],insp=P.tool==='inspect',nrm=Object.keys(w.rm).length;anims=[];
+  bar.style.width=Math.min(95,10+Object.keys(w.nw).length*8+Object.keys(w.cl).length*8)+'%';
+  const tray=Object.keys(w.rm).map(id=>`<button class="chipp${w.lr[id]?'':' fresh'}" data-tr="${id}">${PT[id][0]}${FLUID[id]?' · drained':''}${w.F.includes(id)&&w.seen[id]&&!w.nw[id]?' · ⚠':''}</button>`).join('');
+  pb.innerHTML=`<div class="tdh"><div><b>⭐ ${esc(car.nm)} · ${v.n} · ${fmt(car.reward)}</b><small>“${j.say}”</small></div><span class="clk"><span id="jt"></span>${car.rush?`<span class="rush" id="rt"></span>`:''}</span></div>
+  <div class="bayw">${engineSVG(w,insp)}<div class="tipb" id="tipb">${insp?'Inspect mode: tap any part to check its condition. Cylinder numbers are showing.':'Tap a part to unbolt it. Parts on top have to come off first.'}</div></div>
+  <div class="tools"><button class="tl${P.tool==='wrench'?' on':''}" data-tool="wrench">🔧 Wrench</button><button class="tl${insp?' on':''}" data-tool="inspect">🔍 Inspect</button><button class="tl" data-tool="key">🔑 Start it</button><button class="tl" data-tool="clip">📋 Clipboard</button></div>
+  <div class="trayp"><small>${nrm?'Removed parts — tap one to put it back or replace it':'Nothing removed yet'}</small><div class="chips">${tray}</div></div>
+  <div class="sheet" hidden></div>`;
+  Object.keys(w.rm).forEach(id=>w.lr[id]=1);
+  pb.querySelector('#bay').onclick=e=>{const g=e.target.closest('.pt');if(g&&!P.busy)onPart(g.dataset.pt)};
+  pb.querySelector('.tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b||P.busy)return;sfx('click');const t=b.dataset.tool;if(t==='clip')return clip();if(t==='key')return startEngine();P.tool=t;bayRender()};
+  pb.querySelector('.chips').onclick=e=>{const b=e.target.closest('[data-tr]');if(b&&!P.busy)trayMenu(b.dataset.tr)};
+  pg.textContent=nrm?`Put back ${nrm} part${nrm>1?'s':''} first`:'Test drive';pg.disabled=nrm>0;P.go=testDrive;
+  anims.push(()=>{const e=$('#jt');if(e){const el=(Date.now()-car.inAt)/1000,par=parOf(j);e.textContent=`⏱ ${fmtT(el)} · par ${fmtT(par)}`;e.classList.toggle('over',el>par)}});if(car.rush)anims.push(()=>{const e=$('#rt');if(e){const t=rushLeft();e.textContent=t?`RUSH ×2 · ${Math.floor(t/60000)}:${String(Math.floor(t/1000)%60).padStart(2,'0')}`:'Rush bonus missed'}});
+  if(!w.intro){w.intro=1;setTimeout(clip,250)}
 }
-function jobDiag(){
-  const {car,j}=P;bar.style.width='40%';
-  pb.innerHTML=`<div class="kind">Diagnosis</div><h2>What’s wrong with ${esc(car.nm)}’s ${shortV(VEH[car.v])}?</h2><div class="opts">${shuffle([j.a,...j.d]).map(o=>`<button class="opt" data-o="${esc(o)}">${o}</button>`).join('')}</div><div class="why" hidden></div>`;
-  pg.disabled=true;let done=0;
-  pb.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||done)return;const ok=b.dataset.o===esc(j.a);
-    if(ok&&S.cash<j.parts){fb.textContent=`You need ${money(j.parts)} for parts. Finish another job first.`;return}
-    done=1;b.classList.add(ok?'ok':'bad');const w=pb.querySelector('.why');w.hidden=false;
-    if(ok){S.cash-=j.parts;rep(.05);car.st='diag';save();chips();w.innerHTML=`<b>Approved! ${money(j.parts)} in parts ordered.</b> ${j.why}`;pg.textContent='Plan the repair';P.go=jobSteps}
-    else{pb.querySelectorAll('.opt').forEach(x=>{if(x.dataset.o===esc(j.a))x.classList.add('ok')});const loss=Math.round(j.parts*.5)+20;S.cash-=loss;rep(-.3);S.lot=S.lot.filter(x=>x.id!==car.id);save();chips();
-      w.innerHTML=`<b>Comeback.</b> You fixed the wrong thing (${money(loss)} wasted), and ${esc(car.nm)} took the car somewhere else. The real problem: <b>${j.a}</b>. ${j.why}`;pg.textContent='Back to the garage';P.go=()=>$('#px').click()}
-    pg.disabled=false};
-}
-function jobSteps(){
-  const {car,j}=P;bar.style.width='70%';fb.textContent='';let n=0,miss=0;
-  pb.innerHTML=`<div class="kind">Repair plan</div><h2>${j.a}: put the steps in order</h2><p class="txt">A clean plan means a perfect job, a happier customer and a tip.</p><ol class="picked"></ol><div class="tray">${shuffle(j.steps.map((s,i)=>i)).map(i=>`<button class="opt" data-i="${i}">${j.steps[i]}</button>`).join('')}</div><div class="why" hidden></div>`;
-  pg.disabled=true;pg.textContent='Finish the plan';const ol=pb.querySelector('.picked');
-  pb.querySelector('.tray').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;
-    if(+b.dataset.i===n){ol.insertAdjacentHTML('beforeend',`<li>${j.steps[n]}</li>`);b.remove();n++;fb.textContent='';
-      if(n===j.steps.length){car.q=miss===0?'perfect':miss<=2?'good':'rough';rep(car.q==='perfect'?.1:car.q==='good'?.03:-.05);car.st='ready';save();chips();
-        const w=pb.querySelector('.why');w.hidden=false;w.innerHTML=`<b>${car.q==='perfect'?'Perfect plan — expect a tip.':car.q==='good'?'Solid plan.':'Rough, but it’ll get done.'}</b> ${miss} wrong step${miss===1?'':'s'}.`;
-        const free=S.bays.slice(0,bayCount()).some(b=>!b);pg.textContent=free?'Send to a bay':'Park it — bays are full';pg.disabled=false;
-        P.go=()=>{if(free){sendToBay(car);toast(`${car.nm}’s ${shortV(VEH[car.v])} is on the lift`)}$('#px').click()}}}
-    else{miss++;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);fb.textContent='Not next — what has to happen first?'}};
-}
+function tip(t,bad){const e=$('#tipb');if(e){e.innerHTML=t;e.classList.toggle('bad',!!bad);e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')}}
+function fxRing(id,ms,col){const fx=$('#fx');if(!fx)return;const [x,y]=CTR[id]||[180,170];fx.innerHTML=`<circle cx="${x}" cy="${y}" r="16" fill="rgba(10,20,30,.55)"/><circle class="ring" cx="${x}" cy="${y}" r="16" fill="none" stroke="${col||'#ffd23f'}" stroke-width="4" style="animation-duration:${ms}ms"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14">🔧</text>`}
+function onPart(id){const {w}=P;
+  if(id==='dip'){sfx('click');return tip(`<b>Dipstick:</b> ${w.F.includes('oil')&&!w.nw.oil?'oil is dark and right at the low mark.':w.nw.oil?'fresh oil, right at full.':'oil level is good and the color is fine.'}`)}
+  const nm=PT[id][0],bl=blockers(w,id);
+  if(P.tool==='inspect'){sfx('click');if(w.rm[id])return trayMenu(id);
+    if(bl.length)return tip(`<b>${nm}:</b> can’t see it — the ${PT[bl[0]][0].toLowerCase()} is in the way.`);
+    const f=w.F.includes(id)&&!w.nw[id]&&!w.cl[id];
+    if(f&&PT[id][3]){w.seen[id]=1;save();bayRender();return tip(`<b>${nm}: ${SEEN[id]||'worn out.'}</b> Condition ${15+((id.charCodeAt(0)*7)%20)}%.`,true)}
+    if(!PT[id][3]&&!w.nw[id])return tip(`<b>${nm}:</b> looks fine from the outside. Electrical and internal faults don’t show — use your tests on the clipboard.`);
+    w.cond[id]=w.cond[id]||(w.nw[id]||w.cl[id]?100:72+Math.floor(Math.random()*26));save();return tip(`<b>${nm}:</b> ${w.nw[id]||w.cl[id]?'new and clean.':'good shape.'} Condition ${w.cond[id]}%.`)}
+  if(w.rm[id])return trayMenu(id);
+  if(bl.length){sfx('bad');const g=pb.querySelector(`[data-pt="${bl[0]}"]`);if(g){g.classList.add('shake2');setTimeout(()=>g.classList.remove('shake2'),400)}return tip(`The <b>${bl.map(b=>PT[b][0].toLowerCase()).join(', ')}</b> ${bl.length>1?'are':'is'} in the way. Take ${bl.length>1?'those':'that'} off first.`,true)}
+  if(INPLACE[id]){if(w.cl[id])return tip('Already clean.');return sheet(`<h3>${nm}</h3><p class="txt">${LEARN[id]}</p>${w.seen[id]?'':'<p class="txt">Tip: inspect them first.</p>'}<div class="row"><button class="btn" data-act="clean">Walnut-blast them</button><button class="btn ghost" data-act="x">Cancel</button></div>`,a=>{if(a==='clean'){if(!charge(id))return;sheetMG('work','Walnut-blast the carbon off',()=>{w.cl[id]=1;done(`Intake valves cleaned.`)},'Intake valves')}})}
+  if(FLUID[id])return sheetMG('drain',`Drain the ${nm.toLowerCase()}`,()=>{w.rm[id]=1;done(`${nm} drained. ${LEARN[id]}`)});
+  P.busy=true;fxRing(id,600);sfx('ratchet');setTimeout(()=>{const g=pb.querySelector(`[data-pt="${id}"]`);if(g)g.classList.add('flyout');const fx=$('#fx');if(fx){const [x,y]=CTR[id];fx.innerHTML=[[-14,-10],[14,-12],[-10,12],[12,10]].map(([dx,dy])=>`<circle class="bpop" cx="${x}" cy="${y}" r="3" fill="#c5ccd3" style="--dx:${dx*2}px;--dy:${dy*2}px"/>`).join('')}sfx('click')},600);setTimeout(()=>{P.busy=false;w.rm[id]=1;save();bayRender();tip(`<b>${nm} off.</b> ${LEARN[id]}`)},950)}
+function done(t){P.busy=false;save();bayRender();sfx('good');tip(t)}
+function charge(id){const {w}=P;if(!w.F.includes(id)){w.wasted+=PT[id][1];w.wrong=(w.wrong||0)+1}return true}
+function trayMenu(id){const {w}=P,nm=PT[id][0],un=missingUnder(w,id),can=!un.length,price=PT[id][1],stocked=PT[id][2]&&(S.stock||{})[PT[id][2]]>0;
+  const reason=can?'':`<p class="txt bad">Put the ${un.map(u=>PT[u][0].toLowerCase()).join(', ')} back first — ${un.length>1?'they sit':'it sits'} under this.</p>`;
+  if(FLUID[id])return sheet(`<h3>${nm}</h3><p class="txt">${LEARN[id]}</p>${reason}<div class="row"><button class="btn" data-act="fill" ${can?'':'disabled'}>Refill with fresh</button><button class="btn ghost" data-act="x">Cancel</button></div>`,a=>{if(a==='fill'){if(!charge(id))return;sheetMG('fill',`Refill the ${nm.toLowerCase()}`,()=>{delete w.rm[id];w.nw[id]=1;done(`${nm} topped up to full.`)})}});
+  const old=w.F.includes(id)&&w.seen[id]&&!w.nw[id]&&!w.cl[id];
+  sheet(`<h3>${nm}${w.nw[id]?' · new':''}</h3><p class="txt">${LEARN[id]}</p>${old?`<p class="txt bad">${SEEN[id]}</p>`:''}${reason}<div class="col">
+   <button class="btn" data-act="back" ${can?'':'disabled'}>Put ${w.nw[id]||w.cl[id]?'it':'the old one'} back</button>
+   ${CLEAN[id]&&!w.cl[id]?`<button class="btn" data-act="clean" ${can?'':'disabled'}>Clean it</button>`:''}
+   ${price&&!CLEAN[id]&&!w.nw[id]?`<button class="btn" data-act="new" ${can?'':'disabled'}>Install a new one</button>`:''}
+   <button class="btn ghost" data-act="x">Cancel</button></div>`,a=>{
+    if(a==='back'){closeSheet();P.busy=true;fxRing(id,450,'#7ee0b0');sfx('ratchet');setTimeout(()=>{delete w.rm[id];done(`${nm} back on.`)},450)}
+    if(a==='clean'){if(!charge(id))return;sheetMG('work',`Clean the ${nm}`,()=>{w.cl[id]=1;delete w.rm[id];done(`${nm} cleaned and reinstalled.`)},nm)}
+    if(a==='new'){if(!charge(id))return;sheetMG('torque','',()=>{w.nw[id]=1;delete w.rm[id];done(`New ${nm.toLowerCase()} torqued to spec.`)},nm)}})}
+function sheet(html,on){const s=pb.querySelector('.sheet');s.hidden=false;s.innerHTML=`<div class="sh">${html}</div>`;s.onclick=e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;sfx('click');if(b.dataset.act==='x')return closeSheet();on(b.dataset.act)}}
+function closeSheet(){const s=pb.querySelector('.sheet');if(s){s.hidden=true;s.innerHTML=''}}
+function sheetMG(k,step,cb,part){const s=pb.querySelector('.sheet');s.hidden=false;s.onclick=null;s.innerHTML='<div class="sh"></div>';P.busy=true;MG[k](s.firstChild,step,part||'Part',()=>{closeSheet();cb()})}
+function clip(){const {car,j,w}=P,T=testsOf(car);
+  sheet(`<h3>📋 Repair order #${car.id}</h3><div class="ticket"><div><b>Customer:</b> ${esc(car.nm)}</div><div><b>Vehicle:</b> ${VEH[car.v].n}</div><div><b>Says:</b> “${j.say}”</div><ul>${j.clues.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <h3 class="sub">Tests</h3><div class="opts">${T.map((t,i)=>{const need=t.tool&&!S.up[t.tool];return `<button class="opt" data-act="t${i}" ${need?'disabled':''}><b>${t.n}</b><small class="${w.run[i]?'res':''}">${need?'Needs a '+UPN[t.tool].toLowerCase()+' (Shop)':w.run[i]?t.r:'Tap to run'}</small></button>`}).join('')}</div>
+  ${j.cert&&!S.done[j.cert]?`<div class="panel" style="margin-top:10px"><p>New to this one? Lesson <b>${lnum(LES[j.cert])} “${LES[j.cert].t}”</b> covers it. Your car stays in the bay.</p>${unlocked(LES[j.cert])?`<button class="btn ghost" data-act="learn">📚 Take the lesson</button>`:'<small>Finish the lessons before it first.</small>'}</div>`:''}<p class="txt">Find the fault, replace or clean only what’s bad, put everything back, then test drive. Replacing good parts cuts your reward.</p><div class="row"><button class="btn" data-act="x">Back to the engine</button></div>`,a=>{if(a==='learn'){const l=LES[j.cert];openSet(l.cards,{les:l});return}if(a[0]==='t'){w.run[a.slice(1)]=1;save();const y=pb.querySelector('.sheet').scrollTop;clip();pb.querySelector('.sheet').scrollTop=y}})}
+function testDrive(){if(P.busy)return;const {car,j,w}=P;
+  const ok=w.F.every(f=>CLEAN[f]?w.cl[f]:w.nw[f]);driveScene(ok,()=>{
+    if(!ok){w.fails++;rep(-.1);S.combo=0;save();chips();sfx('bad');
+      if(w.fails>=3){const loss=0;S.cur=null;save();P.busy=false;pb.innerHTML=`<div class="endc"><div class="stars">☆☆☆</div><h2>${esc(car.nm)} gave up</h2><p>Three test drives and it’s still not fixed, so they took it elsewhere. The real fault: <b>${j.a}</b>.</p><p class="txt">${j.why}</p></div>`;pg.disabled=false;pg.textContent='Back to the garage';P.go=()=>$('#px').click();return}
+      P.busy=false;bayRender();return tip(`<b>Still not fixed.</b> ${j.say.replace(/^“|”$/g,'')} Look again — ${3-w.fails} test drive${3-w.fails>1?'s':''} left before they give up.`,true)}
+    const wrong=w.wrong||0,perfect=w.fails===0&&wrong===0,fast=(Date.now()-car.inAt)/1000<=parOf(j),k=(perfect?1.25:w.fails?.6:1)*(fast?1.2:1)*Math.max(.2,1-.15*wrong),pay=Math.round(car.reward*k);
+    earn(pay);S.vips=(S.vips||0)+1;if(perfect)S.perfV=(S.perfV||0)+1;S.cur=null;checkAch();save();chips();sfx('coin');
+    pb.innerHTML=`<div class="endc"><div class="stars">${stars(Math.min(3,(perfect?2:1)+(fast?1:0)))}</div><h2>Fixed: ${j.a}</h2><div class="big pos">+${fmt(pay)}</div><p>${perfect?'Perfect diagnosis: +25%':'Mistakes cost part of the reward'} · ${fast?'beat par time: +20%':'over par time'}${wrong?` · ${wrong} good part${wrong>1?'s':''} replaced: −${wrong*15}%`:''}</p><p class="txt">${j.why}</p></div>`;pg.disabled=false;pg.textContent='Back to the garage';P.go=()=>{$('#px').click()}})}
+/* ---------- mini-games ---------- */
+const BOX=(lbl,fill)=>`<rect x="-65" y="-45" width="130" height="90" rx="12" fill="${fill}" stroke="#cfe3f7" stroke-width="2"/><rect x="-55" y="-35" width="110" height="10" rx="5" fill="#fff" opacity=".15"/><text y="8" text-anchor="middle" class="bt">${lbl}</text>`;
+const benchBg=`<rect x="0" y="150" width="320" height="40" fill="#0a1a2c"/><rect x="0" y="146" width="320" height="6" fill="#2b3d50"/>`;
+const MG={
+ bolts(el,step,part,done){const B=[[95,58],[205,58],[95,122],[205,122]];let n=0;
+  el.innerHTML=`<p class="mgi"><b>${step}.</b> Tap each fastener to back it out.</p><svg viewBox="0 0 320 190" class="bench">${benchBg}<g class="oldp"><g transform="translate(150 90)">${BOX('Old '+part.toLowerCase(),'#3d5f85')}</g></g>${B.map(([x,y],i)=>`<g class="bolt" data-b="${i}" transform="translate(${x} ${y})"><circle r="18" fill="transparent"/><g class="bh"><path d="M-8,0 L-4,-7 H4 L8,0 L4,7 H-4 Z" fill="#c5ccd3" stroke="#5c6b78" stroke-width="1.5"/><circle r="2.5" fill="#5c6b78"/></g></g>`).join('')}</svg>`;
+  el.querySelector('svg').onclick=e=>{const g=e.target.closest('.bolt');if(!g||g.dataset.out)return;g.dataset.out=1;g.querySelector('.bh').classList.add('out');sfx('ratchet');
+    if(++n===4){setTimeout(()=>{el.querySelector('.oldp').classList.add('lift');sfx('click')},300);setTimeout(done,950)}}},
+ install(el,step,part,done){
+  el.innerHTML=`<p class="mgi"><b>${step}.</b> Drag the new part into the outline (or tap it, then tap the outline).</p><svg viewBox="0 0 320 190" class="bench">${benchBg}<g class="ghost"><rect x="85" y="45" width="130" height="90" rx="12" fill="rgba(255,210,63,.06)" stroke="#ffd23f" stroke-width="2" stroke-dasharray="7 5"/><text x="150" y="95" text-anchor="middle" font-size="12" style="fill:#ffd23f">${part}</text></g><g class="np" transform="translate(268 100) scale(.5)">${BOX('New '+part.toLowerCase(),'#5b86b5')}</g><text x="268" y="170" text-anchor="middle" font-size="11" style="fill:#a9c4df">New part</text></svg>`;
+  const sv=el.querySelector('svg'),np=el.querySelector('.np');let drag=null,sel=false,ok=false;
+  const pt=e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())};
+  const snap=()=>{ok=true;np.setAttribute('transform','translate(150 90) scale(1)');np.classList.add('snap');sfx('ratchet');setTimeout(done,650)};
+  const back=()=>np.setAttribute('transform','translate(268 100) scale(.5)');
+  np.addEventListener('pointerdown',e=>{if(ok)return;drag={x:e.clientX,y:e.clientY,m:0};sv.setPointerCapture(e.pointerId)});
+  sv.addEventListener('pointermove',e=>{if(!drag)return;drag.m=Math.max(drag.m,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));if(drag.m>6){const p=pt(e);np.setAttribute('transform',`translate(${p.x} ${p.y}) scale(.7)`)}});
+  sv.addEventListener('pointerup',e=>{if(!drag){if(sel&&!ok){const p=pt(e);if(p.x>80&&p.x<220&&p.y>40&&p.y<140)snap()}return}
+    const p=pt(e),m=drag.m;drag=null;if(m<=6){sel=true;np.classList.add('sel');sfx('click');return}
+    if(Math.hypot(p.x-150,p.y-90)<55)snap();else{back();fb.textContent='Line it up with the outline.'}})},
+ torque(el,step,part,done){let acc=0,last=null,fin=false,hold=false,turn=0;const S0=72,S1=88,pt=p=>{const a=rad(180-p*1.8);return `${160+90*Math.cos(a)},${150-90*Math.sin(a)}`};
+  const hand=/oil filter/i.test(part);
+  el.innerHTML=`<p class="mgi"><b>${hand?'Spin on the oil filter.':'Torque the '+part.toLowerCase()+' to spec.'}</b> Put your finger on the dial and turn it clockwise. Let go when the needle is in the green.</p><svg viewBox="0 0 320 196" class="bench dial">
+<path d="M70,150 A90,90 0 0 1 250,150" fill="none" stroke="#1b4775" stroke-width="16"/><path d="M${pt(S0)} A90,90 0 0 1 ${pt(S1)}" fill="none" stroke="#7ee0b0" stroke-width="16"/><path d="M${pt(S1)} A90,90 0 0 1 250,150" fill="none" stroke="#ff7a7a" stroke-width="16" opacity=".55"/>
+<circle cx="160" cy="150" r="62" fill="#16293d" stroke="#3a5a7a" stroke-width="2"/><g class="knob"><circle cx="160" cy="150" r="54" fill="#22384f"/><rect x="154" y="98" width="12" height="30" rx="6" fill="#ffd23f"/>${Array.from({length:12},(_,i)=>`<line x1="160" y1="100" x2="160" y2="106" stroke="#6f8296" stroke-width="2" transform="rotate(${i*30} 160 150)"/>`).join('')}</g>
+<line class="ndl" x1="160" y1="150" x2="160" y2="66" stroke="#ff6b3d" stroke-width="4" stroke-linecap="round"/><circle cx="160" cy="150" r="8" fill="#cfe3f7"/><text class="tv" x="160" y="186" text-anchor="middle" font-size="13" font-weight="700" style="fill:#ffd23f">0 ft-lb</text></svg>
+<div class="row" style="justify-content:center"><button class="btn ghost mgb">Or hold here to tighten</button></div><p class="mgm"></p>`;
+  const sv=el.querySelector('svg'),nd=el.querySelector('.ndl'),kn=el.querySelector('.knob'),tv=el.querySelector('.tv'),msg=el.querySelector('.mgm'),bt=el.querySelector('.mgb'),spec=hand?'snug':Math.round(S0*1.1+5);
+  const draw=()=>{nd.setAttribute('transform',`rotate(${Math.min(acc,104)*1.8-90} 160 150)`);kn.setAttribute('transform',`rotate(${turn} 160 150)`);tv.textContent=hand?(acc<S0?'loose':acc<=S1?'snug ✓':'too tight'):Math.round(acc*1.1)+' ft-lb'};
+  const pa=e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());return Math.atan2(q.y-150,q.x-160)*180/Math.PI};
+  const check=()=>{if(fin)return;if(acc>=S0&&acc<=S1){fin=true;sfx('ratchet');sfx('good');msg.textContent=hand?'Snug, plus three-quarters of a turn. Perfect.':'Click! Right on spec.';setTimeout(done,650)}
+    else if(acc<S0){if(acc>5)msg.textContent='Not tight yet — keep turning.'}
+    else{P.tmiss++;sfx('bad');msg.textContent=hand?'Way too tight — you’ll never get it off next time. Backing it off…':'Too tight — you’d strip the threads! Backing it off…';acc=45;draw()}};
+  const step2=d=>{acc=Math.max(0,acc+d);if(acc>104){acc=104}if(Math.floor(acc/6)!==Math.floor((acc-d)/6)&&d>0)sfx('click');draw()};
+  sv.addEventListener('pointerdown',e=>{if(fin)return;e.preventDefault();last=pa(e);try{sv.setPointerCapture(e.pointerId)}catch(x){}});
+  sv.addEventListener('pointermove',e=>{if(last===null||fin)return;const a=pa(e);let d=a-last;if(d>180)d-=360;if(d<-180)d+=360;last=a;turn+=d;step2(d/4.2)});
+  const up=()=>{if(last===null)return;last=null;check()};sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
+  bt.addEventListener('pointerdown',e=>{e.preventDefault();if(fin)return;hold=true;try{bt.setPointerCapture(e.pointerId)}catch(x){}});
+  const bu=()=>{if(!hold)return;hold=false;check()};bt.addEventListener('pointerup',bu);bt.addEventListener('pointercancel',bu);bt.addEventListener('contextmenu',e=>e.preventDefault());
+  bt.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hold=true}});bt.addEventListener('keyup',bu);
+  anims.push(dt=>{if(hold&&!fin){turn+=dt*.25;step2(dt*.03)}});draw()},
+ drain(el,step,part,done){MG.fluid(el,step,done,'drain')},fill(el,step,part,done){MG.fluid(el,step,done,'fill')},
+ fluid(el,step,done,mode){let lv=mode==='drain'?100:20,hold=false,fin=false,pc=0;
+  el.innerHTML=`<p class="mgi"><b>${step}.</b> ${mode==='drain'?'Hold the button until it’s empty.':'Hold to pour, and let go between the two lines. Don’t overfill!'}</p><svg viewBox="0 0 320 190" class="bench">${benchBg}<rect x="120" y="20" width="80" height="126" rx="8" fill="#0a1a2c" stroke="#cfe3f7" stroke-width="2"/><rect class="liq" x="122" y="22" width="76" height="0" rx="6" fill="${/coolant|bleed|thermostat/i.test(step)?'#7ee0b0':'#e0a83a'}" opacity=".85"/>${mode==='fill'?'<line x1="112" y1="40.9" x2="208" y2="40.9" stroke="#ffd23f" stroke-width="2"/><line x1="112" y1="22" x2="208" y2="22" stroke="#ff7a7a" stroke-width="2"/><text x="214" y="44" font-size="10" style="fill:#ffd23f">FULL</text><text x="214" y="25" font-size="10" style="fill:#ff7a7a">MAX</text>':''}</svg><div class="row" style="justify-content:center"><button class="btn mgb">Hold to ${mode==='drain'?'drain':'pour'}</button></div><p class="mgm"></p>`;
+  const liq=el.querySelector('.liq'),bt=el.querySelector('.mgb'),msg=el.querySelector('.mgm');
+  const draw=()=>{const h=122*Math.max(0,Math.min(lv,104))/100;liq.setAttribute('height',h);liq.setAttribute('y',144-h)};draw();
+  const up=()=>{if(!hold||fin)return;hold=false;if(mode==='fill'){if(lv>=85&&lv<=100){fin=true;sfx('good');msg.textContent='Right on the full mark.';setTimeout(done,500)}else if(lv<85)msg.textContent='Not full yet — keep pouring.'}};
+  bt.addEventListener('pointerdown',e=>{e.preventDefault();if(fin)return;hold=true;try{bt.setPointerCapture(e.pointerId)}catch(x){}});['pointerup','pointercancel'].forEach(x=>bt.addEventListener(x,up));bt.addEventListener('contextmenu',e=>e.preventDefault());
+  bt.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hold=true}});bt.addEventListener('keyup',up);
+  anims.push(dt=>{if(!hold||fin)return;lv+=(mode==='drain'?-1:1)*dt*.03;pc+=dt;if(pc>140){pc=0;sfx('pour')}
+    if(mode==='drain'&&lv<=0){lv=0;fin=true;hold=false;sfx('good');msg.textContent='Empty.';setTimeout(done,450)}
+    if(mode==='fill'&&lv>100){P.tmiss++;hold=false;lv=60;sfx('bad');msg.textContent='Overfilled! You had to drain some back out. Try again.'}draw()})},
+ test(el,step,part,done){let p=0,run=false;
+  el.innerHTML=`<p class="mgi"><b>${step}.</b></p><svg viewBox="0 0 320 190" class="bench">${benchBg}<rect x="80" y="20" width="160" height="110" rx="12" fill="#22313f" stroke="#cfe3f7" stroke-width="2"/><rect x="92" y="32" width="136" height="66" rx="4" fill="#0b2a1c"/><text class="tst" x="160" y="70" text-anchor="middle" font-size="13" font-weight="700" style="fill:#7ee0b0">READY</text><rect x="100" y="108" width="120" height="8" rx="4" fill="#0a1a2c"/><rect class="tpb" x="100" y="108" width="0" height="8" rx="4" fill="#7ee0b0"/></svg><div class="row" style="justify-content:center"><button class="btn mgb">Run it</button></div>`;
+  const pbx=el.querySelector('.tpb'),tx=el.querySelector('.tst');
+  el.querySelector('.mgb').onclick=e=>{if(run)return;run=true;e.target.disabled=true;sfx('click');tx.textContent='CHECKING…'};
+  anims.push(dt=>{if(!run||p>=1)return;p=Math.min(1,p+dt/1300);pbx.setAttribute('width',120*p);if(p>=1){tx.textContent='✓ LOOKS GOOD';sfx('good');setTimeout(done,550)}})},
+ work(el,step,part,done){let n=0;const N=8;
+  el.innerHTML=`<p class="mgi"><b>${step}.</b> Tap fast to get it done.</p><svg viewBox="0 0 320 190" class="bench">${benchBg}<g transform="translate(150 90)">${BOX(part,'#3d5f85')}</g><g class="wk" transform="translate(205 70)"><g class="wr"><rect x="-4" y="-2" width="44" height="8" rx="4" fill="#cfd6dd"/><circle cx="-4" cy="2" r="9" fill="none" stroke="#cfd6dd" stroke-width="5"/></g></g><g class="spks" transform="translate(200 72)"></g><rect x="60" y="160" width="200" height="10" rx="5" fill="#1b4775"/><rect class="wpb" x="60" y="160" width="0" height="10" rx="5" fill="#ffd23f"/></svg><div class="row" style="justify-content:center"><button class="btn mgb">Work it!</button></div>`;
+  const wr=el.querySelector('.wr'),sp=el.querySelector('.spks'),wpb=el.querySelector('.wpb');
+  el.querySelector('.mgb').onclick=()=>{if(n>=N)return;n++;sfx('ratchet');wr.style.transform=`rotate(${n%2?-30:0}deg)`;wpb.setAttribute('width',200*n/N);
+    sp.innerHTML=SPK;if(n===N){sfx('good');setTimeout(done,400)}}}
+};
 
 /* ---------- clock ---------- */
-{const now=Date.now(),from=S.t?Math.max(S.t,now-4*3600e3):now,log={e:0,n:0};
-  for(let t=from;t<now;t+=5000)tick(t,log);tick(now,log);save();
-  if(log.n)setTimeout(()=>toast(`While you were away, your crew finished ${log.n} job${log.n>1?'s':''} and earned ${money(log.e)}`),600)}
-setInterval(()=>{const now=Date.now(),before=JSON.stringify([S.lot.length,S.bays.map(b=>!!b)]);tick(now);save();
-  if(play.hidden){if(tab==='garage'){const y=scrollY;renderHome();scrollTo(0,y)}else chips()}},1000);
+function welcome(got,el){P={mode:'wb'};anims=[];play.hidden=false;document.body.style.overflow='hidden';bar.style.width='100%';fb.textContent='';
+  const h=Math.floor(el/3600e3),m=Math.floor(el/60000)%60;
+  pb.innerHTML=`<div class="endc"><div class="kind">Welcome back</div><h2>Your managers kept the shop running</h2><div class="big pos">+${fmt(got)}</div><p>while you were away for ${h?h+'h ':''}${m}m${el>=2*3600e3?' (the 2-hour limit)':''}.</p></div>`;
+  pg.disabled=false;pg.textContent='Collect';P.go=()=>{sfx('coin');$('#px').click()}}
+{const now=Date.now();if(S.t){const el=Math.min(now-S.t,2*3600e3),from=now-el;ST.forEach((_,i)=>{const s=stS(i);if(s.mgr&&s.lv&&s.t0!==null&&s.t0<from)s.t0=from});const got=stTick(now,true);if(got>=1&&el>20000)setTimeout(()=>welcome(got,el),400)}
+  ST.forEach((_,i)=>{const s=stS(i);if(s.lv&&s.mgr&&s.t0===null)s.t0=now});shown=S.cash;save()}
+let svT=0;
+setInterval(()=>{const now=Date.now();stTick(now,false);goldTick(now);
+  if(!S.nextVip)S.nextVip=now+15000;if(now>S.nextVip){S.nextVip=now+70000+Math.random()*60000;if(S.vip.length<3){vipSpawn();sfx('engine');toast('⭐ A VIP customer just pulled in — fix it by hand for a big payout')}}
+  if(S.pq&&now>S.pq.t+30000)S.pq=null;if(!S.nextPq)S.nextPq=now+20000;if(!S.pq&&now>S.nextPq&&play.hidden){const open=ST.map((_,i)=>i).filter(i=>stS(i).lv);if(open.length){S.pq={i:open[Math.floor(Math.random()*open.length)],t:now};S.nextPq=now+45000+Math.random()*30000;sfx('click')}}
+  S.vip=S.vip.filter(c=>{if(!VEH[c.v].v6)return false;if(now>c.arr+c.pat){toast(`${c.nm} got tired of waiting and left`);return false}return true});
+  if(now-svT>1500){svT=now;save();checkAch()}
+  chips();
+  if(play.hidden&&tab==='garage'){if(gkey()!==lastKey){const y=scrollY;renderHome();scrollTo(0,y)}else{
+    document.querySelectorAll('[data-up]').forEach(b=>{const i=+b.dataset.up,n=buyN(i),c=upCost(i,n);b.disabled=S.cash<c;b.firstChild.textContent=`Upgrade ×${n}`;b.lastChild.textContent=fmt(c)});
+    document.querySelectorAll('[data-mgr]').forEach(b=>b.disabled=S.cash<ST[+b.dataset.mgr].mg);
+    document.querySelectorAll('[data-unl]').forEach(b=>{const i=+b.dataset.unl;b.disabled=!(canUnlock(i)&&S.cash>=ST[i].cost)})}}},120);
 
 renderHome();
 }
